@@ -1,0 +1,140 @@
+---
+const { issue } = Astro.props;
+const localReference = issue.slug === 'local-reference';
+const asset = (path) => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={issue.subtitle} />
+  <title>{issue.title} · Style</title>
+</head>
+<body>
+  <main>
+    <header><a href={asset('')}>STYLE</a><span>{issue.subtitle}</span></header>
+    <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
+      {issue.pages.map((page, index) => (
+        <article class:list={['card', { reference: localReference, cover: index === 0, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
+          {page.image && <img src={asset(page.image)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
+          {page.video && <video data-src={asset(page.video)} playsinline preload="none" aria-label={page.videoLabel ?? page.title}></video>}
+          <div class="art" aria-hidden="true"></div>
+          <p class="label">{page.label}</p>
+          <div class="copy">
+            {index === 0 ? <h1>{page.title}</h1> : <h2>{page.title}</h2>}
+            {page.text && <p>{page.text}</p>}
+          </div>
+          {page.video && <button class="play" type="button">播放</button>}
+        </article>
+      ))}
+    </div>
+    <nav aria-label="翻页">
+      <button data-step="-1" type="button" aria-label="上一页" disabled>←</button>
+      <output aria-live="polite">1 / {issue.pages.length}</output>
+      <button data-step="1" type="button" aria-label="下一页">→</button>
+    </nav>
+  </main>
+  <script>
+    const deck = document.querySelector<HTMLElement>('.deck')!;
+    const cards = [...deck.querySelectorAll('article')];
+    const count = document.querySelector('output')!;
+    const previous = document.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
+    const next = document.querySelector<HTMLButtonElement>('[data-step="1"]')!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+
+    function update() {
+      current = Math.round(deck.scrollLeft / deck.clientWidth);
+      count.value = `${current + 1} / ${cards.length}`;
+      previous.disabled = current === 0;
+      next.disabled = current === cards.length - 1;
+      cards.forEach((card, index) => {
+        const play = card.querySelector<HTMLButtonElement>('.play');
+        if (play) {
+          play.tabIndex = index === current ? 0 : -1;
+          if (index !== current && document.activeElement === play) deck.focus({ preventScroll: true });
+        }
+        if (index !== current || document.hidden) card.querySelector('video')?.pause();
+      });
+    }
+
+    function go(index: number) {
+      deck.scrollTo({ left: index * deck.clientWidth, behavior: motion.matches ? 'instant' : 'smooth' });
+    }
+
+    deck.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('visibilitychange', update);
+    deck.addEventListener('keydown', event => {
+      const targets: Record<string, number> = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: cards.length - 1 };
+      if (!(event.key in targets)) return;
+      event.preventDefault();
+      go(targets[event.key]);
+    });
+    previous.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+
+    cards.forEach((card, index) => {
+      const video = card.querySelector('video');
+      const button = card.querySelector<HTMLButtonElement>('.play');
+      if (!video || !button) return;
+      video.addEventListener('playing', () => {
+        card.classList.add('started');
+        button.textContent = '暂停';
+      });
+      video.addEventListener('pause', () => { button.textContent = '播放'; });
+      video.addEventListener('ended', () => { button.textContent = '重播'; });
+      button.addEventListener('click', async () => {
+        if (!video.paused) { video.pause(); return; }
+        button.textContent = '加载中…';
+        if (!video.src) video.src = video.dataset.src!;
+        try {
+          await video.play();
+          if (current !== index || document.hidden) video.pause();
+        }
+        catch {
+          video.removeAttribute('src');
+          video.load();
+          card.classList.remove('started');
+          button.textContent = '重试播放';
+        }
+      });
+    });
+    update();
+  </script>
+</body>
+</html>
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(body) { margin: 0; background: #151515; color: #fff9e9; font: 16px system-ui, sans-serif; }
+  main { width: min(100%, 34rem); margin: auto; padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom)); }
+  header, nav { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+  header { padding: .25rem 0 .75rem; }
+  header a { color: inherit; text-decoration: none; font-weight: 900; letter-spacing: .14em; }
+  header span, output { font-size: .875rem; }
+  .deck { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .deck::-webkit-scrollbar { display: none; }
+  .card { --paper: #eadaaf; --ink: #252019; --accent: #c46c47; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; isolation: isolate; overflow: hidden; min-height: 22rem; height: min(72svh, 43rem); padding: clamp(1.4rem, 6vw, 3rem); display: flex; flex-direction: column; justify-content: space-between; background: var(--paper); color: var(--ink); }
+  .card:nth-child(4n + 2) { --paper: #c5dad5; --accent: #49847c; }
+  .card:nth-child(4n + 3) { --paper: #edd2bf; --accent: #984334; }
+  .card:nth-child(4n + 4) { --paper: #dbd3e8; --accent: #736786; }
+  .art { position: absolute; z-index: -1; width: 72%; aspect-ratio: 1; top: 14%; right: -12%; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 7px, var(--accent) 8px 9px, transparent 10px 16px); transform: scaleY(1.16); opacity: .65; }
+  .cover { --paper: #e7a943; --accent: #824628; }
+  .cover .art { width: 90%; top: 10%; }
+  .label { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .14em; }
+  h1, h2 { margin: 0; max-width: 8em; font: 900 clamp(2.55rem, 9vw, 4.7rem)/1.04 system-ui, sans-serif; overflow-wrap: anywhere; }
+  .copy p { margin: .85rem 0 0; line-height: 1.6; }
+  .media img, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: -1; }
+  video { visibility: hidden; background: #151515; }
+  .started video { visibility: visible; }
+  .media:has(img), .started { background: #151515; color: white; }
+  .media:has(img) .art, .started .art { display: none; }
+  .media:has(img) :is(.label, .copy), .started :is(.label, .copy) { text-shadow: 0 1px 5px black; }
+  .started .copy { visibility: hidden; }
+  .reference :is(.label, .copy) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  button { min-width: 44px; min-height: 44px; background: #252525; color: white; border: 1px solid #777; border-radius: 2rem; cursor: pointer; font: inherit; }
+  button:disabled { opacity: .4; cursor: default; }
+  :focus-visible { outline: 3px solid #efac44; outline-offset: -3px; }
+  .play { position: absolute; right: 1rem; top: 1rem; padding-inline: .8rem; }
+  nav { margin-top: .65rem; }
+</style>
