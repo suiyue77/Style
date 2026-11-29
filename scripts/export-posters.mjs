@@ -79,13 +79,21 @@ try {
       }
     });
     await page.screenshot({ path: still });
-    if (localClips && index > 0 && index < total - 1 && existsSync(clip)) {
-      ffmpeg(['-i', clip, '-map', '0:a:0', '-f', 'null', '-']);
+    const dedicatedPortrait = mediaStem === 'leehom-avant-03';
+    const withLocalAudio = localClips && index > 0 && index < total - 1 && existsSync(clip);
+    if (withLocalAudio || dedicatedPortrait) {
+      let movie = clip;
+      if (withLocalAudio) {
+        ffmpeg(['-i', clip, '-map', '0:a:0', '-f', 'null', '-']);
+        exportedClips.push({ number, mediaStem });
+      } else {
+        movie = join(work, 'portrait-silent.mp4');
+        ffmpeg(['-i', clip, '-map', '0:v:0', '-c:v', 'copy', '-an', movie]);
+      }
       const keyframe = join(frames, 'keyframe.png');
-      ffmpeg(['-ss', '1', '-i', clip, '-frames:v', '1', keyframe]);
-      run(pair, [keyframe, clip, prefix]);
+      ffmpeg(['-ss', '1', '-i', movie, '-frames:v', '1', keyframe]);
+      run(pair, [keyframe, movie, prefix]);
       run(pair, ['--verify', prefix]);
-      exportedClips.push({ number, mediaStem });
       continue;
     }
     const motion = index > 0 && index < total - 1;
