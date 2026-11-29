@@ -54,7 +54,7 @@ const reelClip = reel && page.clip?.endsWith('/leehom-avant-03.mp4') ? page.clip
     </div> : <>
       {(page.picture || page.clip) && <figure class="avant-photo">
         {page.picture && <img src={asset(page.picture)} alt={page.pictureAlt ?? '王力宏'} loading={index ? 'lazy' : 'eager'} />}
-        {page.clip && <video class="poster-clip" data-poster-src={asset(page.clip)} data-seconds={page.motionSeconds} loop muted playsinline preload="none" aria-hidden="true"></video>}
+        {page.clip && !page.fullPoster && <video class="poster-clip" data-poster-src={asset(page.clip)} data-seconds={page.motionSeconds} loop muted playsinline preload="none" aria-hidden="true"></video>}
       </figure>}
       {page.photos?.length && <div class="avant-contact">
         {page.photos.map((file: string) => <img src={asset(file)} alt="王力宏" loading="lazy" />)}
@@ -79,10 +79,12 @@ const reelClip = reel && page.clip?.endsWith('/leehom-avant-03.mp4') ? page.clip
     <span aria-hidden="true">{String(number).padStart(2, '0')} / {total}</span>
   </footer>
 
+  {page.fullPoster && <video class="poster-clip avant-full-clip" data-poster-src={asset(page.clip)}
+    muted playsinline preload="none" aria-hidden="true"></video>}
 <script>
   function updateAvantCue(event: Event) {
     const clip = event.target;
-    if (!(clip instanceof HTMLVideoElement) || !clip.classList.contains('poster-clip')) return;
+    if (!(clip instanceof HTMLVideoElement) || !clip.classList.contains('poster-clip') || clip.classList.contains('avant-full-clip')) return;
     const poster = clip.closest<HTMLElement>('[data-avant-cues]');
     if (!poster?.dataset.avantCues) return;
     if (!Number.isFinite(clip.duration) || clip.duration <= 0) {

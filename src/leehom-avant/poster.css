@@ -680,3 +680,15 @@
 @media (prefers-reduced-motion: reduce) {
   .avant-poster[data-page="8"] .avant-art { transition: none; }
 }
+
+/* The native-size composition is a single media layer with the article text still available. */
+.music-poster.avant-poster .avant-full-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: none;
+}

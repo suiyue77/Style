@@ -79,15 +79,15 @@ try {
       }
     });
     await page.screenshot({ path: still });
-    const dedicatedPortrait = mediaStem === 'leehom-avant-03';
+    const dedicatedComposition = mediaStem.startsWith('leehom-avant-');
     const withLocalAudio = localClips && index > 0 && index < total - 1 && existsSync(clip);
-    if (withLocalAudio || dedicatedPortrait) {
+    if (withLocalAudio || dedicatedComposition) {
       let movie = clip;
       if (withLocalAudio) {
         ffmpeg(['-i', clip, '-map', '0:a:0', '-f', 'null', '-']);
         exportedClips.push({ number, mediaStem });
       } else {
-        movie = join(work, 'portrait-silent.mp4');
+        movie = join(work, 'composition-silent.mp4');
         ffmpeg(['-i', clip, '-map', '0:v:0', '-c:v', 'copy', '-an', movie]);
       }
       const keyframe = join(frames, 'keyframe.png');
