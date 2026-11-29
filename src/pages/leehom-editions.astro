@@ -1,0 +1,49 @@
+---
+import { avantPoster } from '../leehom-avant-poster.js';
+import { sitePath } from '../issue-paths.js';
+
+const editions = [
+  { name: '稳妥版', description: '按阅读顺序排开标题、图像、短文和听歌笔记。', watch: 'watch/leehom/', downloads: 'leehom/' },
+  ...(avantPoster ? [{
+    name: '先锋版', description: '同一套剪辑，以新的构图和色彩展开。', watch: 'watch/leehom-avant/', downloads: 'leehom-avant/',
+  }] : []),
+];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>王力宏声音档案 · 选版 · Style</title>
+</head>
+<body>
+  <main>
+    <a class="brand" href={sitePath()}>Style.</a>
+    <h1>王力宏声音档案</h1>
+    <ul>
+      {editions.map(edition => (
+        <li>
+          <h2>{edition.name}</h2>
+          <p>{edition.description}</p>
+          <div>
+            <a href={sitePath(edition.watch)} aria-label={`放映${edition.name}`}>放映</a>
+            <a href={sitePath(edition.downloads)} aria-label={`${edition.name}专题与导出`}>专题与导出</a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </main>
+</body>
+</html>
+<style>
+  :global(body) { margin:0; background:#17151b; color:#f5eee0; font:1rem/1.55 system-ui, sans-serif; }
+  main { max-width:54rem; margin-inline:auto; padding:clamp(1.2rem, 6vw, 5rem); }
+  h1 { margin:1.2rem 0 1.7rem; font-size:clamp(1.65rem, 6vw, 3rem); line-height:1.35; }
+  h2,p { margin:0 0 .55rem; }
+  p { color:#d4c9b8; }
+  a { display:inline-flex; align-items:center; min-height:44px; color:#ffd973; }
+  .brand { font-size:1.2rem; font-weight:800; }
+  ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem; padding:0; list-style:none; }
+  li { padding:1rem; border:1px solid #777064; }
+  li div { display:flex; flex-wrap:wrap; gap:.85rem; }
+</style>

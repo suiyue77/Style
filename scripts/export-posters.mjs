@@ -6,11 +6,16 @@ import { join, resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.STYLE_PLAYWRIGHT ?? 'playwright');
-const url = process.argv[2] ?? 'http://127.0.0.1:47833/leehom/';
+const variant = process.env.STYLE_EXPORT_VARIANT ?? 'stable';
+if (!['stable', 'avant'].includes(variant)) throw new Error(`Unknown export edition: ${variant}`);
+const avant = variant === 'avant';
+const prefix = avant ? 'leehom-avant' : 'leehom';
+const url = process.argv[2] ?? `http://127.0.0.1:47833/${prefix}/`;
 const referenceAudio = process.argv[3] && resolve(process.argv[3]);
 const baselineOutput = resolve(process.env.STYLE_EXPORT_DIR ?? 'public/exports');
 const privateOutput = resolve('.local-reference');
 const localClips = process.env.STYLE_EXPORT_LOCAL_CLIPS === '1';
+if (avant && referenceAudio) throw new Error('The reference-audio archive is only supported for the stable edition.');
 if (localClips && referenceAudio) throw new Error('Use local clips or reference audio in separate runs.');
 const exportedClips = [];
 const work = mkdtempSync(join(tmpdir(), 'style-export-'));
@@ -31,6 +36,8 @@ try {
   browser = await chromium.launch({ executablePath: process.env.STYLE_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
   const page = await browser.newPage({ viewport: { width: 540, height: 720 }, reducedMotion: 'no-preference' });
   await page.goto(url, { waitUntil: 'networkidle' });
+  const renderedEdition = await page.locator('body').getAttribute('data-leehom-variant');
+  if (renderedEdition !== variant) throw new Error(`Expected ${variant} at ${url}, got ${renderedEdition ?? 'no edition'}.`);
   await page.addStyleTag({ content: `
     html, body { overflow: hidden !important; }
     .music-issue { width: 540px !important; }
@@ -147,14 +154,16 @@ try {
   }
   const guide = '每页是一组同名 JPG 和 MOV。解压后在 Mac「照片」中成对导入。网页下载 ZIP 不会直接写入 iPhone 相册。\n';
   if (localClips && !exportedClips.length) throw new Error('No local edition clips were found.');
+  const editionGuide = avant ? '先锋版海报与配对。\n' : '';
   const clipGuide = localClips
     ? `与首页使用相同音画的页码：${exportedClips.join('、')}。仅供本机个人学习。相册实际长按时长以真机为准。\n`
     : '';
-  writeFileSync(join(live, 'IMPORT.txt'), guide + clipGuide);
+  writeFileSync(join(live, 'IMPORT.txt'), editionGuide + guide + clipGuide);
   if (referenceAudio) writeFileSync(join(liveSound, 'IMPORT.txt'), guide + '本包含用户提供的参考原声，仅用于本机。\n');
+  const output = localClips || avant ? privateOutput : baselineOutput;
   const archives = [
-    [png, localClips ? 'leehom-png-sample.zip' : 'leehom-png.zip', localClips ? privateOutput : baselineOutput],
-    [live, localClips ? 'leehom-live-photo-sample.zip' : 'leehom-live-photo.zip', localClips ? privateOutput : baselineOutput],
+    [png, `${prefix}-png${localClips ? '-sample' : ''}.zip`, output],
+    [live, `${prefix}-live-photo${localClips ? '-sample' : ''}.zip`, output],
     ...(referenceAudio ? [[liveSound, 'leehom-live-photo-with-audio.zip', privateOutput]] : [])
   ];
   for (const [source, name, output] of archives) {

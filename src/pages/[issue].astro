@@ -2,7 +2,15 @@
 import { paths } from '../issue-paths.js';
 import Reader from '../Reader.astro';
 import LeehomReader from '../LeehomReader.astro';
-export function getStaticPaths() { return paths(); }
-const { issue } = Astro.props;
+import leehom from '../content/leehom.json';
+import { avantPoster } from '../leehom-avant-poster.js';
+
+export function getStaticPaths() {
+  const issues = paths();
+  return avantPoster
+    ? [...issues, { params: { issue: 'leehom-avant' }, props: { issue: leehom, variant: 'avant', Poster: avantPoster } }]
+    : issues;
+}
+const { issue, variant, Poster } = Astro.props;
 ---
-{issue.slug === 'leehom' ? <LeehomReader issue={issue} /> : <Reader issue={issue} />}
+{issue.slug === 'leehom' ? <LeehomReader issue={issue} variant={variant} Poster={Poster} /> : <Reader issue={issue} />}

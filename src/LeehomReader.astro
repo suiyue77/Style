@@ -5,15 +5,22 @@ import { existsSync } from "node:fs";
 import MusicPoster from "./MusicPoster.astro";
 import { sitePath as asset } from "./issue-paths.js";
 
-const { issue } = Astro.props;
+const { issue, variant = 'stable', Poster = MusicPoster } = Astro.props;
 const isMusicIssue = issue.slug === 'leehom';
-const localAudio = isMusicIssue && import.meta.env.DEV && process.env.STYLE_PRIVATE_AUDIO === '1'
-  && existsSync('.local-reference/leehom-live-photo-with-audio.zip');
-const localSample = isMusicIssue && import.meta.env.DEV && process.env.STYLE_PRIVATE_AUDIO === '1'
-  && existsSync('.local-reference/leehom-live-photo-sample.zip')
-  && existsSync('.local-reference/leehom-png-sample.zip');
-const exportsAvailable = isMusicIssue && existsSync('public/exports/leehom-live-photo.zip')
-  && existsSync('public/exports/leehom-png.zip');
+const localExports = isMusicIssue && import.meta.env.DEV && process.env.STYLE_PRIVATE_AUDIO === '1';
+const avant = variant === 'avant';
+const prefix = avant ? 'leehom-avant' : 'leehom';
+const sampleLive = `private-reference/${prefix}-live-photo-sample.zip`;
+const samplePNG = `private-reference/${prefix}-png-sample.zip`;
+const silentLive = `${avant ? 'private-reference' : 'exports'}/${prefix}-live-photo.zip`;
+const silentPNG = `${avant ? 'private-reference' : 'exports'}/${prefix}-png.zip`;
+const localAudio = localExports && !avant && existsSync('.local-reference/leehom-live-photo-with-audio.zip');
+const localSample = localExports
+  && existsSync(`.local-reference/${prefix}-live-photo-sample.zip`)
+  && existsSync(`.local-reference/${prefix}-png-sample.zip`);
+const exportsAvailable = isMusicIssue && (!avant || localExports)
+  && existsSync(`${avant ? '.local-reference' : 'public/exports'}/${prefix}-live-photo.zip`)
+  && existsSync(`${avant ? '.local-reference' : 'public/exports'}/${prefix}-png.zip`);
 const localReference = issue.slug === 'local-reference';
 ---
 <!doctype html>
@@ -24,7 +31,7 @@ const localReference = issue.slug === 'local-reference';
   <meta name="description" content={issue.subtitle} />
   <title>{issue.title} · Style</title>
 </head>
-<body>
+<body data-leehom-variant={variant}>
   <main class:list={['reader', { 'music-issue': isMusicIssue }]}>
     <header class="masthead">
       <a class="wordmark" href={asset('')} aria-label="Style 首页">Style<span>.</span></a>
@@ -38,7 +45,7 @@ const localReference = issue.slug === 'local-reference';
     <section class="issue" aria-label={issue.title}>
     <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
       {issue.pages.map((page, index) => isMusicIssue ? (
-        <MusicPoster page={page} index={index} total={issue.pages.length} />
+        <Poster page={page} index={index} total={issue.pages.length} />
       ) : (
         <article class:list={['card', { reference: localReference, cover: index === 0, illustrated: index === 0 && issue.coverArtwork, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
           {page.image && <img src={asset(page.image)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
@@ -96,14 +103,14 @@ const localReference = issue.slug === 'local-reference';
     </div>
     <label for="poster-format">下载格式</label>
     <select id="poster-format">
-      {localSample && <option value={asset('private-reference/leehom-live-photo-sample.zip')}>Live Photo · 含有声片段 · 本机</option>}
+      {localSample && <option value={asset(sampleLive)}>Live Photo · 含有声片段 · 本机</option>}
       {localAudio && <option value={asset('private-reference/leehom-live-photo-with-audio.zip')}>Live Photo · 参考原声 · 本机</option>}
-      {exportsAvailable && <option value={asset('exports/leehom-live-photo.zip')}>Live Photo · 仅画面 · JPG + MOV</option>}
-      {localSample && <option value={asset('private-reference/leehom-png-sample.zip')}>PNG · 本机版海报</option>}
-      {exportsAvailable && <option value={asset('exports/leehom-png.zip')}>PNG · 静态海报</option>}
+      {exportsAvailable && <option value={asset(silentLive)}>Live Photo · 仅画面 · JPG + MOV</option>}
+      {localSample && <option value={asset(samplePNG)}>PNG · 本机版海报</option>}
+      {exportsAvailable && <option value={asset(silentPNG)}>PNG · 静态海报</option>}
     </select>
     <p>Live Photo 下载为 ZIP。解压后，在 Mac「照片」中成对导入同名 JPG 和 MOV。{localSample ? "本机包内附有声页码，供个人学习。" : "《火力全开》官摄目前仅供网页播放，整期下载暂未包含王力宏原曲。"}</p>
-    <a class="poster-export-download" href={asset(localSample ? 'private-reference/leehom-live-photo-sample.zip' : localAudio ? 'private-reference/leehom-live-photo-with-audio.zip' : 'exports/leehom-live-photo.zip')} download>下载 16 页</a>
+    <a class="poster-export-download" href={asset(localSample ? sampleLive : localAudio ? 'private-reference/leehom-live-photo-with-audio.zip' : silentLive)} download>下载 16 页</a>
   </dialog>}
   <script>
     const deck = document.querySelector<HTMLElement>('.deck')!;

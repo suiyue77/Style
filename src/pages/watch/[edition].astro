@@ -4,6 +4,8 @@ import firstLight from '../../content/first-light.json';
 import leehom from '../../content/leehom.json';
 import { referenceIssue, references } from '../../reference-library.js';
 
+import { avantPoster } from '../../leehom-avant-poster.js';
+
 export function getStaticPaths() {
   const mamase = references.find(item => item.slug === 'mamase-mamasa')!;
   const issue = referenceIssue(mamase, import.meta.env.DEV);
@@ -11,10 +13,13 @@ export function getStaticPaths() {
     { params: { edition: 'archive' }, props: { issue, label: 'HTML 初版', details: 'references/mamase-mamasa/html/', mediaOnly: true } },
     { params: { edition: 'reference' }, props: { issue, label: 'Astro 复刻', details: 'references/mamase-mamasa/', mediaOnly: true } },
     { params: { edition: 'first-light' }, props: { issue: firstLight, label: firstLight.title, details: 'first-light/' } },
-    { params: { edition: 'leehom' }, props: { issue: leehom, label: '王力宏', details: 'leehom/' } },
+    { params: { edition: 'leehom' }, props: { issue: leehom, label: '稳妥版', details: 'leehom/', editions: true } },
+    ...(avantPoster ? [{ params: { edition: 'leehom-avant' }, props: {
+      issue: leehom, label: '先锋版', details: 'leehom-avant/', Poster: avantPoster, editions: true,
+    } }] : []),
   ];
 }
-const { issue, label, details, mediaOnly } = Astro.props;
+const { issue, label, details, mediaOnly, Poster, editions } = Astro.props;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -25,6 +30,6 @@ const { issue, label, details, mediaOnly } = Astro.props;
   <title>{label} · Style 放映</title>
 </head>
 <body class="screen-page">
-  <main><Screening issue={issue} label={label} details={details} mediaOnly={mediaOnly} /></main>
+  <main><Screening issue={issue} label={label} details={details} mediaOnly={mediaOnly} Poster={Poster} editions={editions} /></main>
 </body>
 </html>

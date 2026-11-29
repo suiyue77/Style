@@ -5,7 +5,7 @@ import { sitePath } from './issue-paths.js';
 import './styles/music-poster.css';
 import './styles/screening.css';
 
-const { issue: edition, label, details, featured = false, mediaOnly = false } = Astro.props;
+const { issue: edition, label, details, featured = false, mediaOnly = false, Poster = MusicPoster, editions = false } = Astro.props;
 const issue = localLeehomEdition(edition);
 const music = issue.slug === 'leehom';
 const sampleIndex = music ? issue.pages.findIndex(page => page.title === '火力全开') : -1;
@@ -34,7 +34,7 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
         return (
         <section class:list={['screen-slide', { 'screen-music': music }]} aria-label={`第 ${index + 1} 页 · ${page.title}`} data-sound-sample={soundSample || undefined}>
           {still && <img class="screen-backdrop" src={sitePath(still)} alt="" aria-hidden="true" loading={index ? 'lazy' : 'eager'} />}
-          {music ? <MusicPoster page={page} index={index} total={issue.pages.length} /> : (
+          {music ? <Poster page={page} index={index} total={issue.pages.length} /> : (
             <>
               {still &&
                 <img class="screen-still" src={sitePath(still)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
@@ -60,6 +60,7 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
     <output aria-live="polite">1 / {issue.pages.length}</output>
     {sampleIndex >= 0 && <button type="button" class="screen-edge screen-jump" data-screen-jump={sampleIndex}>火力全开</button>}
     {liveEmbed && <button type="button" class="screen-edge screen-jump" data-screen-page={sampleIndex} data-screen-live hidden>播放现场</button>}
+    {editions && <a class="screen-edge" href={sitePath('leehom-editions/')}>选版</a>}
     <a class="screen-edge" href={sitePath(details)}>{music ? '专题与导出' : '原版'}</a>
   </footer>
   {liveEmbed && <dialog class="screen-live" aria-labelledby="screen-live-title" data-screen-live-dialog data-embed={liveEmbed}>
