@@ -34,4 +34,4 @@
 
 复验时可用 `STYLE_EXPORT_DIR=.local-reference/baseline` 将无声基线 ZIP 写到本机目录，保留网页当前的下载包。
 
-本机成片按页编号放在 `.local-reference/leehom-02.mp4` 至 `.local-reference/leehom-15.mp4`。在原导出命令前设置 `STYLE_EXPORT_LOCAL_CLIPS=1`，脚本会用首页同一成片生成配对，保留整段声音和画面，并从第 1 秒取关键帧。可在同名 `.txt` 文件记录来源与时间码，导出包会附上这些说明。成片与 `leehom-live-photo-sample.zip`、`leehom-png-sample.zip` 均留在本机。开启本机有声预览后，可从专题导出窗口下载。
+本机成片按页编号放在 `.local-reference/leehom-02.mp4` 至 `.local-reference/leehom-15.mp4`。在原导出命令前设置 `STYLE_EXPORT_LOCAL_CLIPS=1`，脚本会用首页同一成片生成配对，保留整段声音和画面，并从第 1 秒取配对用的 JPG 关键帧。另行下载的 PNG 保留整页海报排版。可在同名 `.txt` 文件记录来源与时间码，导出包会附上这些说明。成片与 `leehom-live-photo-sample.zip`、`leehom-png-sample.zip` 均留在本机。开启本机有声预览后，可从专题导出窗口下载。

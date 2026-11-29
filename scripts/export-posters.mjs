@@ -47,14 +47,6 @@ try {
     const still = join(png, `${name}.png`);
     const prefix = join(live, name);
     const clip = join(privateOutput, `${name}.mp4`);
-    if (localClips && index > 0 && index < total - 1 && existsSync(clip)) {
-      ffmpeg(['-i', clip, '-map', '0:a:0', '-f', 'null', '-']);
-      ffmpeg(['-ss', '1', '-i', clip, '-frames:v', '1', still]);
-      run(pair, [still, clip, prefix]);
-      run(pair, ['--verify', prefix]);
-      exportedClips.push(number);
-      continue;
-    }
     const card = cards.nth(index);
     await card.evaluate(async node => {
       const deck = node.parentElement;
@@ -75,6 +67,15 @@ try {
       if (clip) clip.style.visibility = 'hidden';
     });
     await page.screenshot({ path: still });
+    if (localClips && index > 0 && index < total - 1 && existsSync(clip)) {
+      ffmpeg(['-i', clip, '-map', '0:a:0', '-f', 'null', '-']);
+      const keyframe = join(frames, 'keyframe.png');
+      ffmpeg(['-ss', '1', '-i', clip, '-frames:v', '1', keyframe]);
+      run(pair, [keyframe, clip, prefix]);
+      run(pair, ['--verify', prefix]);
+      exportedClips.push(number);
+      continue;
+    }
     const motion = index > 0 && index < total - 1;
     let input;
     if (motion) {
