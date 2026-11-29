@@ -26,6 +26,8 @@ for (const filename of readdirSync('src/content').filter(name => name.endsWith('
     const location = `${filename} 第 ${index + 1} 页`;
     if (!requiredText(page.title) || !requiredText(page.label)) throw new Error(`${location}: 需要标题和栏目`);
     if (page.image && typeof page.alt !== 'string') throw new Error(`${location}: 图片需要 alt 字段`);
+    checkMedia(page.clip, videoPattern, location);
+    checkMedia(page.picture, imagePattern, location);
     checkMedia(page.image, imagePattern, location);
     checkMedia(page.video, videoPattern, location);
   });

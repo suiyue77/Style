@@ -106,3 +106,6 @@ progress { width: 100%; height: 3px; accent-color: var(--accent); }
 .catalog-list li { padding-block: var(--space-4); border-block-end: 1px solid var(--rule); }
 .catalog nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .catalog nav a { display: inline-flex; min-height: 44px; align-items: center; }
+
+.issue-sources { font-size: .8125rem; }
+.issue-sources summary { display: list-item; min-height: 44px; padding-block: .6rem; cursor: pointer; }

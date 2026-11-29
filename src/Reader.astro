@@ -1,8 +1,11 @@
 ---
 import "./styles/reader.css";
+import "./styles/music-poster.css";
+import MusicPoster from "./MusicPoster.astro";
 import { sitePath as asset } from "./issue-paths.js";
 
 const { issue } = Astro.props;
+const isMusicIssue = issue.slug === 'leehom';
 const localReference = issue.slug === 'local-reference';
 ---
 <!doctype html>
@@ -14,7 +17,7 @@ const localReference = issue.slug === 'local-reference';
   <title>{issue.title} · Style</title>
 </head>
 <body>
-  <main class="reader">
+  <main class:list={['reader', { 'music-issue': isMusicIssue }]}>
     <header class="masthead">
       <a class="wordmark" href={asset('')} aria-label="Style 首页">Style<span>.</span></a>
       <div class="masthead-details">
@@ -25,12 +28,14 @@ const localReference = issue.slug === 'local-reference';
     </header>
     <section class="issue" aria-label={issue.title}>
     <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
-      {issue.pages.map((page, index) => (
+      {issue.pages.map((page, index) => isMusicIssue ? (
+        <MusicPoster page={page} index={index} total={issue.pages.length} />
+      ) : (
         <article class:list={['card', { reference: localReference, cover: index === 0, illustrated: index === 0 && issue.coverArtwork, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
           {page.image && <img src={asset(page.image)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
           {page.video && <video data-src={asset(page.video)} playsinline preload="none" aria-label={page.videoLabel ?? page.title}></video>}
           {index === 0 && issue.coverArtwork &&
-            <img class="cover-artwork" src={asset(issue.coverArtwork)} alt="" fetchpriority="high" />}
+            <img class="cover-artwork" src={asset(issue.coverArtwork)} alt={issue.coverArtworkAlt ?? ''} fetchpriority="high" />}
           <p class="label">{page.label}</p>
           <div class="copy">
             {index === 0 ? <h1>{page.title}</h1> : <h2>{page.title}</h2>}
@@ -48,8 +53,29 @@ const localReference = issue.slug === 'local-reference';
       </div>
       <button data-step="1" type="button" aria-label="下一页">下一页 <span aria-hidden="true">→</span></button>
     </nav>
+    {isMusicIssue && <div class="poster-audio" aria-label="本页原曲">
+      {issue.pages.map((page, index) => <div class="poster-audio-page" hidden={index !== 0}>
+        {page.preview && <button class="poster-audio-play" type="button"
+          data-album={page.preview.album} data-track={page.preview.track} data-song={page.preview.title}>♪ 试听《{page.preview.title}》</button>}
+        {page.listen && <a href={page.listen.url} target="_blank" rel="noopener noreferrer">{page.listen.label} ↗</a>}
+        {page.notes?.filter((note: string[]) => note[2]).map(([name, , url]: string[]) =>
+          <a href={url} target="_blank" rel="noopener noreferrer">{name} ↗</a>)}
+      </div>)}
+    </div>}
+    {issue.references && <details class="issue-sources">
+      <summary>原曲与素材来源</summary>
+      <ul>{issue.references.map(({ label, url }: { label: string, url: string }) => <li><a href={url}>{label}</a></li>)}</ul>
+    </details>}
     </section>
   </main>
+  {isMusicIssue && <dialog class="poster-player" aria-labelledby="poster-player-title">
+    <div class="poster-player-bar">
+      <p id="poster-player-title"></p>
+      <form method="dialog"><button type="submit" aria-label="关闭原曲">关闭 ×</button></form>
+    </div>
+    <div class="poster-player-frame"></div>
+    <a class="poster-player-out" target="_blank" rel="noopener noreferrer">在 Apple Music 打开 ↗</a>
+  </dialog>}
   <script>
     const deck = document.querySelector<HTMLElement>('.deck')!;
     const cards = [...deck.querySelectorAll('article')];
@@ -59,17 +85,86 @@ const localReference = issue.slug === 'local-reference';
     const next = document.querySelector<HTMLButtonElement>('[data-step="1"]')!;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
+    let activeClip: HTMLVideoElement | null = null;
+    let clipDelay: ReturnType<typeof setTimeout> | undefined;
+    const player = document.querySelector<HTMLDialogElement>('.poster-player');
+    const playerFrame = player?.querySelector('.poster-player-frame');
+    const audioBar = document.querySelector('.poster-audio');
+    const audioPages = [...document.querySelectorAll<HTMLElement>('.poster-audio-page')];
+
+    function syncClip() {
+      const clip = cards[current]?.querySelector<HTMLVideoElement>('.poster-clip');
+      const target = document.hidden || motion.matches || player?.open ? null : clip ?? null;
+      if (target === activeClip) return;
+      clearTimeout(clipDelay);
+      if (activeClip) {
+        activeClip.pause();
+        activeClip.classList.remove('visible');
+        if (activeClip.hasAttribute('src')) {
+          activeClip.removeAttribute('src');
+          activeClip.load();
+        }
+      }
+      activeClip = target;
+      if (!target) return;
+      clipDelay = setTimeout(async () => {
+        if (!target.src) target.src = target.dataset.posterSrc!;
+        try {
+          await target.play();
+          if (activeClip === target) target.classList.add('visible');
+          else target.pause();
+        } catch {
+          target.classList.remove('visible');
+        }
+      }, 170);
+    }
+
+    if (player && playerFrame) {
+      player.addEventListener('close', () => {
+        playerFrame.replaceChildren();
+        syncClip();
+      });
+      audioBar?.addEventListener('click', event => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-album][data-track]');
+        if (!button) return;
+        const frame = document.createElement('iframe');
+        const route = `/tw/album/${button.dataset.album}?i=${button.dataset.track}`;
+        frame.title = `试听《${button.dataset.song}》`;
+        frame.src = `https://embed.music.apple.com${route}`;
+        frame.allow = 'autoplay; encrypted-media; clipboard-write';
+        frame.sandbox.add('allow-forms', 'allow-popups', 'allow-same-origin', 'allow-scripts',
+          'allow-top-navigation-by-user-activation', 'allow-popups-to-escape-sandbox');
+        player.querySelector('p')!.textContent = frame.title;
+        player.querySelector<HTMLAnchorElement>('.poster-player-out')!.href =
+          `https://music.apple.com${route}`;
+        playerFrame.replaceChildren(frame);
+        player.showModal();
+        syncClip();
+      });
+      motion.addEventListener('change', syncClip);
+    }
 
     function update() {
       if (!deck.clientWidth) return;
       current = Math.max(0, Math.min(cards.length - 1, Math.round(deck.scrollLeft / deck.clientWidth)));
       if (progress.value !== current + 1) {
+        if (player?.open) player.close();
         progress.value = current + 1;
         count.value = `${current + 1} / ${cards.length}`;
+        audioPages.forEach((row, index) => {
+          if (index !== current && row.contains(document.activeElement)) deck.focus({ preventScroll: true });
+          row.hidden = index !== current;
+        });
       }
       previous.disabled = current === 0;
       next.disabled = current === cards.length - 1;
       cards.forEach((card, index) => {
+        if (card.classList.contains('live-poster')) {
+          card.classList.toggle('in-view', index === current && !document.hidden);
+        }
+        if (card.classList.contains('music-poster')) {
+          card.inert = index !== current;
+        }
         const play = card.querySelector<HTMLButtonElement>('.play');
         if (play) {
           play.tabIndex = index === current ? 0 : -1;
@@ -77,11 +172,12 @@ const localReference = issue.slug === 'local-reference';
         }
         if (index !== current || document.hidden) card.querySelector('video')?.pause();
       });
+      syncClip();
     }
 
-    function go(index: number) {
+    function go(index: number, jump = false) {
       const target = Math.max(0, Math.min(cards.length - 1, index));
-      deck.scrollTo({ left: target * deck.clientWidth, behavior: motion.matches ? 'instant' : 'smooth' });
+      deck.scrollTo({ left: target * deck.clientWidth, behavior: jump || motion.matches ? 'instant' : 'smooth' });
     }
 
     deck.addEventListener('scroll', update, { passive: true });
@@ -90,7 +186,7 @@ const localReference = issue.slug === 'local-reference';
       const targets: Record<string, number> = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: cards.length - 1 };
       if (!(event.key in targets)) return;
       event.preventDefault();
-      go(targets[event.key]);
+      go(targets[event.key], event.key === 'Home' || event.key === 'End');
     });
     previous.addEventListener('click', () => go(current - 1));
     next.addEventListener('click', () => go(current + 1));

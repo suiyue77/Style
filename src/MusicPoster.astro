@@ -1,0 +1,33 @@
+---
+import { sitePath as asset } from './issue-paths.js';
+
+const { page, index, total } = Astro.props;
+const first = index === 0;
+const last = index === total - 1;
+const Heading = first ? 'h1' : 'h2';
+---
+<article class:list={['card', 'music-poster', page.layout, page.tone, { 'live-poster': !first && !last }]}
+  data-page={index + 1} aria-label={`第 ${index + 1} 页`}>
+  {page.mark && <span class="poster-mark" aria-hidden="true">{page.mark}</span>}
+  {page.picture && <figure class="poster-photo">
+    <img src={asset(page.picture)} alt={page.pictureAlt ?? '王力宏'} loading={first ? 'eager' : 'lazy'} />
+    {page.clip && <video class="poster-clip" data-poster-src={asset(page.clip)} muted playsinline preload="none" aria-hidden="true"></video>}
+    {page.caption && <figcaption>{page.caption}</figcaption>}
+  </figure>}
+  {page.gesture && <div class:list={['poster-gesture', page.gesture]} aria-hidden="true"><i></i><i></i><i></i></div>}
+  <div class="poster-heading">
+    <p class="poster-kicker">{page.label}</p>
+    <Heading class="poster-title">{page.title}</Heading>
+    <p class="poster-display">{page.display}</p>
+  </div>
+  <div class="poster-reading">
+    {page.layout === 'field' && <svg class="poster-outline" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M7 30 Q31 15 79 13 L131 8 Q164 16 198 9 Q236 2 263 13 L327 11 Q391 17 394 42 L391 91 Q400 127 369 139 L319 146 Q267 151 220 148 L148 155 Q96 144 52 147 L18 134 Q4 125 7 100 L2 66 Z" />
+    </svg>}
+    <p class="poster-body">{page.text}</p>
+  </div>
+  {page.notes && <ul class="poster-notes">
+    {page.notes.map(([name, detail]: [string, string]) => <li><strong>{name}</strong><span>{detail}</span></li>)}
+  </ul>}
+  <span class="poster-folio" aria-hidden="true">STYLE <span>{String(index + 1).padStart(2, '0')}</span></span>
+</article>
