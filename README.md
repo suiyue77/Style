@@ -26,7 +26,7 @@
 
 ## 导出王力宏海报
 
-在王力宏专题页点「导出 16 页」，可下载 PNG 或 Apple Live Photo 配对包。后者每页含同名 JPG 和 MOV，解压后在 Mac「照片」中成对导入。
+在王力宏专题页点「导出 16 页」，可下载 PNG 或 Apple Live Photo 配对包。后者每页含同名 JPG 和 MOV，解压后在 Mac「照片」中同时导入每对同名文件。打开显示「实况」徽标的项目，可按 Option+空格播放。
 
 维护导出包时，在 macOS 准备 Chrome、Playwright、FFmpeg 和 Swift，启动本机预览后运行 `node scripts/export-posters.mjs <王力宏预览地址>`。脚本生成 `public/exports/` 的两个 ZIP，并用系统 PhotoKit 逐页验证。Playwright 装在项目之外时，用 `STYLE_PLAYWRIGHT` 指向其模块路径。
 
