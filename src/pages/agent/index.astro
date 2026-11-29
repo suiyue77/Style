@@ -1,0 +1,32 @@
+---
+import { publishedIssues, sitePath } from '../../issue-paths.js';
+import '../../styles/reader.css';
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Style 微杂志的期刊目录和阅读入口" />
+  <title>阅读索引 · Style</title>
+</head>
+<body>
+  <main class="catalog">
+    <a class="wordmark" href={sitePath()} aria-label="Style 首页">Style<span>.</span></a>
+    <h1>阅读索引</h1>
+    <p>从期刊标题进入原页，按顺序阅读图文与短片。</p>
+    <ul class="catalog-list">
+      {publishedIssues.map(issue => (
+        <li>
+          <h2><a href={sitePath(`${issue.slug}/`)}>{issue.title}</a></h2>
+          <p>{issue.subtitle} · {issue.pages.length} 页</p>
+        </li>
+      ))}
+    </ul>
+    <nav aria-label="机器可读目录">
+      <a href={sitePath('agent/site.json')}>JSON 目录</a>
+      <a href={sitePath('llms.txt')}>纯文本索引</a>
+    </nav>
+  </main>
+</body>
+</html>
