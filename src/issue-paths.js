@@ -1,4 +1,12 @@
-const issues = import.meta.glob('./content/*.json', { eager: true, import: 'default' });
+const issues = Object.values(import.meta.glob('./content/*.json', { eager: true, import: 'default' }));
+
+export const publishedIssues = issues.filter(issue => issue.slug !== 'local-reference');
+
+export function sitePath(path = '') {
+  return `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
+}
+
 export function paths() {
-  return Object.values(issues).filter(issue => import.meta.env.DEV || issue.slug !== "local-reference").map(issue => ({ params: { issue: issue.slug }, props: { issue } }));
+  const visible = import.meta.env.DEV ? issues : publishedIssues;
+  return visible.map(issue => ({ params: { issue: issue.slug }, props: { issue } }));
 }

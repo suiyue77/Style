@@ -2,6 +2,7 @@
   "slug": "first-light",
   "title": "光落下来的时候",
   "subtitle": "一份关于观察的微杂志",
+  "coverArtwork": "media/first-light-cover.webp",
   "pages": [
     {"label":"开篇","title":"光落下来的时候","text":"一份关于观察的微杂志"},
     {"label":"晨间","title":"先看窗边","text":"一道亮边，把房间分成两半。"},

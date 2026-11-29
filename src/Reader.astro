@@ -1,7 +1,9 @@
 ---
+import "./styles/reader.css";
+import { sitePath as asset } from "./issue-paths.js";
+
 const { issue } = Astro.props;
 const localReference = issue.slug === 'local-reference';
-const asset = (path) => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -12,14 +14,23 @@ const asset = (path) => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path
   <title>{issue.title} · Style</title>
 </head>
 <body>
-  <main>
-    <header><a href={asset('')}>STYLE</a><span>{issue.subtitle}</span></header>
+  <main class="reader">
+    <header class="masthead">
+      <a class="wordmark" href={asset('')} aria-label="Style 首页">Style<span>.</span></a>
+      <div class="masthead-details">
+        <p>生活与科研微杂志</p>
+        <p class="edition-length">图文 · {issue.pages.length} 页</p>
+      </div>
+      <a class="reader-guide" href={asset('agent/')}>阅读索引</a>
+    </header>
+    <section class="issue" aria-label={issue.title}>
     <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
       {issue.pages.map((page, index) => (
-        <article class:list={['card', { reference: localReference, cover: index === 0, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
+        <article class:list={['card', { reference: localReference, cover: index === 0, illustrated: index === 0 && issue.coverArtwork, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
           {page.image && <img src={asset(page.image)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
           {page.video && <video data-src={asset(page.video)} playsinline preload="none" aria-label={page.videoLabel ?? page.title}></video>}
-          <div class="art" aria-hidden="true"></div>
+          {index === 0 && issue.coverArtwork &&
+            <img class="cover-artwork" src={asset(issue.coverArtwork)} alt="" fetchpriority="high" />}
           <p class="label">{page.label}</p>
           <div class="copy">
             {index === 0 ? <h1>{page.title}</h1> : <h2>{page.title}</h2>}
@@ -29,24 +40,33 @@ const asset = (path) => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path
         </article>
       ))}
     </div>
-    <nav aria-label="翻页">
+    <nav class="pagination" aria-label="翻页">
       <button data-step="-1" type="button" aria-label="上一页" disabled>←</button>
-      <output aria-live="polite">1 / {issue.pages.length}</output>
-      <button data-step="1" type="button" aria-label="下一页">→</button>
+      <div class="reading-position">
+        <output aria-live="polite">1 / {issue.pages.length}</output>
+        <progress aria-label="阅读进度" value="1" max={issue.pages.length}></progress>
+      </div>
+      <button data-step="1" type="button" aria-label="下一页">下一页 <span aria-hidden="true">→</span></button>
     </nav>
+    </section>
   </main>
   <script>
     const deck = document.querySelector<HTMLElement>('.deck')!;
     const cards = [...deck.querySelectorAll('article')];
     const count = document.querySelector('output')!;
+    const progress = document.querySelector('progress')!;
     const previous = document.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
     const next = document.querySelector<HTMLButtonElement>('[data-step="1"]')!;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let current = 0;
 
     function update() {
-      current = Math.round(deck.scrollLeft / deck.clientWidth);
-      count.value = `${current + 1} / ${cards.length}`;
+      if (!deck.clientWidth) return;
+      current = Math.max(0, Math.min(cards.length - 1, Math.round(deck.scrollLeft / deck.clientWidth)));
+      if (progress.value !== current + 1) {
+        progress.value = current + 1;
+        count.value = `${current + 1} / ${cards.length}`;
+      }
       previous.disabled = current === 0;
       next.disabled = current === cards.length - 1;
       cards.forEach((card, index) => {
@@ -60,7 +80,8 @@ const asset = (path) => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path
     }
 
     function go(index: number) {
-      deck.scrollTo({ left: index * deck.clientWidth, behavior: motion.matches ? 'instant' : 'smooth' });
+      const target = Math.max(0, Math.min(cards.length - 1, index));
+      deck.scrollTo({ left: target * deck.clientWidth, behavior: motion.matches ? 'instant' : 'smooth' });
     }
 
     deck.addEventListener('scroll', update, { passive: true });
@@ -104,37 +125,3 @@ const asset = (path) => import.meta.env.BASE_URL.replace(/\/$/, '') + '/' + path
   </script>
 </body>
 </html>
-<style>
-  :global(*) { box-sizing: border-box; }
-  :global(body) { margin: 0; background: #151515; color: #fff9e9; font: 16px system-ui, sans-serif; }
-  main { width: min(100%, 34rem); margin: auto; padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom)); }
-  header, nav { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
-  header { padding: .25rem 0 .75rem; }
-  header a { color: inherit; text-decoration: none; font-weight: 900; letter-spacing: .14em; }
-  header span, output { font-size: .875rem; }
-  .deck { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .deck::-webkit-scrollbar { display: none; }
-  .card { --paper: #eadaaf; --ink: #252019; --accent: #c46c47; flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; position: relative; isolation: isolate; overflow: hidden; min-height: 22rem; height: min(72svh, 43rem); padding: clamp(1.4rem, 6vw, 3rem); display: flex; flex-direction: column; justify-content: space-between; background: var(--paper); color: var(--ink); }
-  .card:nth-child(4n + 2) { --paper: #c5dad5; --accent: #49847c; }
-  .card:nth-child(4n + 3) { --paper: #edd2bf; --accent: #984334; }
-  .card:nth-child(4n + 4) { --paper: #dbd3e8; --accent: #736786; }
-  .art { position: absolute; z-index: -1; width: 72%; aspect-ratio: 1; top: 14%; right: -12%; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 7px, var(--accent) 8px 9px, transparent 10px 16px); transform: scaleY(1.16); opacity: .65; }
-  .cover { --paper: #e7a943; --accent: #824628; }
-  .cover .art { width: 90%; top: 10%; }
-  .label { margin: 0; font-size: .8rem; font-weight: 800; letter-spacing: .14em; }
-  h1, h2 { margin: 0; max-width: 8em; font: 900 clamp(2.55rem, 9vw, 4.7rem)/1.04 system-ui, sans-serif; overflow-wrap: anywhere; }
-  .copy p { margin: .85rem 0 0; line-height: 1.6; }
-  .media img, video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: -1; }
-  video { visibility: hidden; background: #151515; }
-  .started video { visibility: visible; }
-  .media:has(img), .started { background: #151515; color: white; }
-  .media:has(img) .art, .started .art { display: none; }
-  .media:has(img) :is(.label, .copy), .started :is(.label, .copy) { text-shadow: 0 1px 5px black; }
-  .started .copy { visibility: hidden; }
-  .reference :is(.label, .copy) { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
-  button { min-width: 44px; min-height: 44px; background: #252525; color: white; border: 1px solid #777; border-radius: 2rem; cursor: pointer; font: inherit; }
-  button:disabled { opacity: .4; cursor: default; }
-  :focus-visible { outline: 3px solid #efac44; outline-offset: -3px; }
-  .play { position: absolute; right: 1rem; top: 1rem; padding-inline: .8rem; }
-  nav { margin-top: .65rem; }
-</style>
