@@ -78,7 +78,6 @@ const reelClip = reel && page.clip?.endsWith('/leehom-avant-03.mp4') ? page.clip
     {page.caption && <p>{page.caption}</p>}
     <span aria-hidden="true">{String(number).padStart(2, '0')} / {total}</span>
   </footer>
-</article>
 
 <script>
   function updateAvantCue(event: Event) {
@@ -103,3 +102,4 @@ const reelClip = reel && page.clip?.endsWith('/leehom-avant-03.mp4') ? page.clip
     document.addEventListener(event, updateAvantCue, true);
   }
 </script>
+</article>
