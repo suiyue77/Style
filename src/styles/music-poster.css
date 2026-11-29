@@ -213,6 +213,8 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster[data-page="13"] { --paper:#efbe55; }
 .music-poster[data-page="13"] .poster-photo { background:#7c2124; }
 .music-poster[data-page="13"] .poster-photo :is(img,video) { filter:grayscale(1) contrast(1.08); mix-blend-mode:screen; }
+.music-poster[data-page="13"] .poster-clip { object-fit:contain; }
+.music-poster[data-page="13"] .poster-photo:has(.poster-clip.visible) img { visibility:hidden; }
 .music-poster[data-page="14"] { --subject:36%; }
 .music-poster[data-page="15"] { --subject:32%; }
 .music-poster[data-page="16"] { --subject:30%; }

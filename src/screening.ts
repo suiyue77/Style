@@ -125,7 +125,9 @@ export function mountScreening(root: HTMLElement) {
       if (player === video) renderPlayback();
     });
     video.addEventListener('error', () => {
-      if (player === video && video.hasAttribute('src')) error.hidden = false;
+      if (player !== video || !video.hasAttribute('src')) return;
+      video.classList.remove('visible');
+      error.hidden = false;
     });
   });
 

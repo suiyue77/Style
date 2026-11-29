@@ -64,7 +64,10 @@ try {
         animation.currentTime = 0;
       }
       const clip = node.querySelector('video');
-      if (clip) clip.style.visibility = 'hidden';
+      if (clip) {
+        clip.classList.remove('visible');
+        clip.style.visibility = 'hidden';
+      }
     });
     await page.screenshot({ path: still });
     if (localClips && index > 0 && index < total - 1 && existsSync(clip)) {
