@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "mykcs/leehom-issue-live-photo": false,
+      "feat/leehom-home-screening": false
+    }
+  }
+}

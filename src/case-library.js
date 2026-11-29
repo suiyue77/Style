@@ -12,6 +12,7 @@ export const cases = [
     editions: [
       {
         title: 'HTML 初版',
+        screening: 'watch/archive/',
         summary: '保留早期单文件版的黑底画面、翻页和声音开关。',
         path: `references/${mamase.slug}/html/`,
         cover: mamaseCover,
@@ -19,6 +20,7 @@ export const cases = [
       },
       {
         title: 'Astro 复刻',
+        screening: 'watch/reference/',
         summary: '把同一组 16 页接入 Style 阅读器，加入阅读进度。',
         path: `references/${mamase.slug}/`,
         cover: mamaseCover,
@@ -26,6 +28,7 @@ export const cases = [
       },
       {
         title: firstLight.title,
+        screening: 'watch/first-light/',
         kind: '原创延伸',
         summary: '用同一种翻页形式，讲一个关于光影和观察的新故事。',
         path: `${firstLight.slug}/`,

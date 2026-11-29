@@ -1,0 +1,543 @@
+{
+  "slug": "leehom",
+  "title": "王力宏",
+  "subtitle": "王力宏的声音档案",
+  "pages": [
+    {
+      "label": "LEEHOM WANG · 声音档案",
+      "title": "王力宏",
+      "text": "从《公转自转》到《盖世英雄》",
+      "layout": "portrait",
+      "tone": "ink",
+      "display": "把戏曲唱腔写进流行歌",
+      "picture": "media/leehom-portrait.webp",
+      "pictureAlt": "王力宏",
+      "preview": {
+        "title": "盖世英雄",
+        "album": "1134353291",
+        "track": "1134353951"
+      }
+    },
+    {
+      "label": "1998 · 《公转自转》",
+      "title": "「公转，自转」",
+      "text": "《公转自转》不只是一首歌。先记住它的节拍，再翻下一页看王力宏如何从演唱走到制作。",
+      "layout": "feature",
+      "tone": "ink",
+      "display": "从一个拍点开始",
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=fCvVQPXD0YE",
+        "label": "听《公转自转》 · 先跟低音"
+      },
+      "preview": {
+        "title": "公转自转",
+        "album": "312506969",
+        "track": "312507028"
+      },
+      "notes": [
+        [
+          "歌手",
+          "演唱"
+        ],
+        [
+          "词曲",
+          "创作"
+        ],
+        [
+          "唱片",
+          "制作"
+        ]
+      ],
+      "picture": "media/leehom-piano.webp",
+      "pictureAlt": "王力宏",
+      "clip": "media/leehom-piano.mp4",
+      "motionSeconds": 15.7
+    },
+    {
+      "label": "公转自转",
+      "title": "或者：",
+      "text": "《公转自转》于 1998 年发行。王力宏的名字此时既在演唱栏，也在创作和制作栏里。听同名曲时，先用手跟住低音，再数人声从哪一拍进入。停顿和切分都出现在你预期下一拍的位置，这就把他的制作选择变成了一件能亲耳验证的事。",
+      "layout": "sleeve",
+      "tone": "cream",
+      "display": "从录音室说起",
+      "notes": [
+        [
+          "1998",
+          "《公转自转》"
+        ],
+        [
+          "录音室",
+          "演唱 · 创作 · 制作"
+        ]
+      ],
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=fCvVQPXD0YE",
+        "label": "看《公转自转》官方 MV"
+      },
+      "preview": {
+        "title": "公转自转",
+        "album": "312506969",
+        "track": "312507028"
+      },
+      "lead": "如果先把熟悉的副歌放在一边，王力宏的故事，也可以从录音室讲起。",
+      "photos": [
+        "media/leehom-portrait.webp",
+        "media/leehom-press.webp",
+        "media/leehom-conducting.webp",
+        "media/leehom-piano.webp",
+        "media/leehom-portrait-stage.webp"
+      ],
+      "motionSeconds": 30.0
+    },
+    {
+      "label": "听歌笔记",
+      "title": "一场持续\n几十年的练习",
+      "text": "重放《公转自转》，先随低音打拍，再跟进主唱。句子不总在你预期的拍点落下。试着只拍节奏，唱到一半停住，那半拍的空隙就是这页要找的东西。",
+      "layout": "score",
+      "tone": "ink",
+      "display": "听见王力宏的拍子",
+      "notes": [
+        [
+          "低音",
+          "先打拍"
+        ],
+        [
+          "主唱",
+          "留意进句"
+        ],
+        [
+          "留白",
+          "听停顿"
+        ],
+        [
+          "下一拍",
+          "再跟进"
+        ]
+      ],
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=fCvVQPXD0YE",
+        "label": "听主唱从哪里进入"
+      },
+      "preview": {
+        "title": "公转自转",
+        "album": "312506969",
+        "track": "312507028"
+      },
+      "picture": "media/leehom-encore.webp",
+      "pictureAlt": "王力宏",
+      "photos": [
+        "media/leehom-press.webp"
+      ],
+      "motionSeconds": 30.0
+    },
+    {
+      "label": "2000 · 永远的第一天",
+      "title": "龙的\n传人",
+      "text": "李建复唱过《龙的传人》。王力宏将自己的版本收进 2000 年的《永远的第一天》。先听王力宏改编后的节奏，再从「专题与导出」打开李建复原唱，找出两版共享的旋律。",
+      "layout": "dispatch",
+      "tone": "blue",
+      "display": "一首歌的两个版本",
+      "notes": [
+        [
+          "李建复",
+          "原唱"
+        ],
+        [
+          "王力宏",
+          "2000 年版本"
+        ]
+      ],
+      "listen": {
+        "label": "听李建复原唱 · 滚石唱片",
+        "url": "https://www.youtube.com/watch?v=pvVqV7thPVM"
+      },
+      "picture": "media/leehom-conducting.webp",
+      "pictureAlt": "王力宏与香港管弦乐团演出",
+      "motionSeconds": 30.0,
+      "preview": {
+        "title": "龙的传人",
+        "album": "312513941",
+        "track": "312514021"
+      }
+    },
+    {
+      "label": "《唯一》",
+      "title": "先听这一架琴",
+      "text": "海报照片摄于 2008 年香港演出安可，王力宏自弹自唱《唯一》。从这首歌认识他的人，常先记得副歌；重听时也可以留意主歌留下的空白，看看副歌出现时，音区和力度一起改变了什么。",
+      "layout": "feature",
+      "tone": "cream",
+      "display": "香港，2008",
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=P7Qv4AV_StM",
+        "label": "看《唯一》官方 MV"
+      },
+      "preview": {
+        "title": "唯一",
+        "album": "312654283",
+        "track": "312654337"
+      },
+      "picture": "media/leehom-encore.webp",
+      "pictureAlt": "王力宏",
+      "clip": "media/leehom-encore.mp4",
+      "caption": "Rita888 hsieh 摄 · 2008 香港安可",
+      "motionSeconds": 19.5
+    },
+    {
+      "label": "2004",
+      "title": "心中的日月",
+      "text": "2004 年的《心中的日月》是一张以采风连接流行制作的专辑。索尼的发行资料记下王力宏到香格里拉的经历。《心中的日月》和《竹林深处》是两处入口：前者先听主唱和背景怎样拉开距离，后者留意节奏和配器怎样改变画面的质感。",
+      "layout": "field",
+      "tone": "cream",
+      "display": "香格里拉采风",
+      "notes": [
+        [
+          "香格里拉",
+          "唱片制作的起点"
+        ],
+        [
+          "2004",
+          "《心中的日月》"
+        ]
+      ],
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=2B2IX7yTFvg",
+        "label": "看官方 MV · 留意人声背后的层次"
+      },
+      "preview": {
+        "title": "心中的日月",
+        "album": "1134344345",
+        "track": "1134344903"
+      },
+      "picture": "media/leehom-napa.webp",
+      "pictureAlt": "2010 年香格里拉纳帕海地景",
+      "clip": "media/leehom-napa.mp4",
+      "caption": "纳帕海地景参考 · 2010 · Zhongguotravel",
+      "motionSeconds": 20.0
+    },
+    {
+      "label": "听歌笔记",
+      "title": "近声 VS 远声",
+      "text": "这两遍听的其实是同一首《心中的日月》。关掉一半注意力，空间才会变大。再把耳朵拉回主唱，比较同一句人声在你先听见背景之后，有没有比第一遍更近。曲子没有改变，改变的是你站的位置。",
+      "layout": "score",
+      "tone": "cream",
+      "display": "把耳朵往后挪",
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=2B2IX7yTFvg",
+        "label": "重听《心中的日月》"
+      },
+      "preview": {
+        "title": "心中的日月",
+        "album": "1134344345",
+        "track": "1134344903"
+      },
+      "picture": "media/leehom-portrait-stage.webp",
+      "pictureAlt": "王力宏",
+      "lead": "第一次只记主唱。它的位置最靠前，从开口到收尾都容易追得上。第二遍刻意绕开主唱，留意低音怎样把节拍钉住，还有哪些更远、更轻的声音留在后面。",
+      "motionSeconds": 22.4
+    },
+    {
+      "label": "2005",
+      "title": "京剧遇上嘻哈",
+      "text": "《盖世英雄》在 2005 年发行，京剧演员李岩参与录音。重听同名曲，先把唱腔和节拍分开听：一个靠长短和转折说话，一个把时间划成一格格。然后听两边在哪儿接上。唱腔尾音还在弯，鼓已经带你回到下一拍，那一刻能听见两套节奏怎样同时成立。",
+      "layout": "split",
+      "tone": "cream",
+      "display": "盖世英雄",
+      "notes": [
+        [
+          "2005",
+          "专辑发行"
+        ],
+        [
+          "京剧",
+          "李岩的唱腔"
+        ],
+        [
+          "嘻哈",
+          "节拍与说唱"
+        ]
+      ],
+      "listen": {
+        "url": "https://wangleehom.com/tw/album/heroes-of-earth/",
+        "label": "打开官方专辑与曲目"
+      },
+      "preview": {
+        "title": "盖世英雄",
+        "album": "1134353291",
+        "track": "1134353951"
+      },
+      "picture": "media/leehom-jingju.webp",
+      "pictureAlt": "Shizhao 拍摄的京剧曹操扮相",
+      "caption": "京剧扮相 · Shizhao 摄",
+      "motionSeconds": 27.2
+    },
+    {
+      "label": "听歌笔记",
+      "title": "「一个字能拐几个弯？」",
+      "text": "《花田错》把转音放在流行歌曲的节拍里。选一句反复听，试着跟唱一个字。注意同一个字可以经过好几个音，伴奏仍然把它带回下一拍。",
+      "layout": "sleeve",
+      "tone": "yellow",
+      "display": "花田错",
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=re2GblxOuHQ",
+        "label": "看《花田错》官方 MV"
+      },
+      "preview": {
+        "title": "花田错",
+        "album": "1134353291",
+        "track": "1134353770"
+      },
+      "picture": "media/leehom-hkpo.webp",
+      "pictureAlt": "王力宏与香港管弦乐团合作现场",
+      "motionSeconds": 28.2
+    },
+    {
+      "label": "对听《唯一》与《花田错》",
+      "title": "转音²",
+      "text": "把《唯一》和《花田错》连起来听。听前者的副歌如何把整条旋律抬高，再听后者怎样在一个字里拐弯。在一首歌里留意长线，在另一首里留意字的内部。",
+      "layout": "split",
+      "tone": "blue",
+      "display": "同一条声线",
+      "notes": [
+        [
+          "《唯一》",
+          "顺着副歌的旋律往上走"
+        ],
+        [
+          "《花田错》",
+          "只听一个字怎样移动"
+        ]
+      ],
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=re2GblxOuHQ",
+        "label": "从《花田错》开始对听"
+      },
+      "preview": {
+        "title": "花田错",
+        "album": "1134353291",
+        "track": "1134353770"
+      },
+      "picture": "media/leehom-piano.webp",
+      "pictureAlt": "王力宏",
+      "motionSeconds": 30.0
+    },
+    {
+      "label": "最佳国语男演唱人",
+      "title": "两次\n金曲奖",
+      "text": "《公转自转》时期，王力宏的演唱与制作都获得金曲奖肯定。之后《盖世英雄》再让他获得国语男演唱人奖。把两张专辑放在一起，获奖履历就变成一份可听的对照。",
+      "layout": "dispatch",
+      "tone": "cyan",
+      "display": "1999 / 2006",
+      "notes": [
+        [
+          "1999",
+          "《公转自转》｜演唱与制作"
+        ],
+        [
+          "2006",
+          "《盖世英雄》｜国语男演唱人"
+        ]
+      ],
+      "listen": {
+        "url": "https://wangleehom.com/tw/album/heroes-of-earth/",
+        "label": "对照《盖世英雄》曲目"
+      },
+      "preview": {
+        "title": "盖世英雄",
+        "album": "1134353291",
+        "track": "1134353951"
+      },
+      "picture": "media/leehom-hkpo.webp",
+      "pictureAlt": "王力宏与香港管弦乐团合作现场",
+      "caption": "王力宏香港演出 · 2008",
+      "motionSeconds": 27.7
+    },
+    {
+      "label": "王力宏 · 现场",
+      "title": "MUSIC-MAN",
+      "text": "在唱片里，混音决定人声和乐器离你多远。到了现场，乐手、场地和观众都会改变一首歌的呼吸。挑一首熟悉的歌，先听录音，再看现场。留意他什么时候靠近观众，再听人声、乐队和观众的声音怎样叠在一起。",
+      "layout": "stage",
+      "tone": "yellow",
+      "display": "把拍子交给现场",
+      "listen": {
+        "url": "https://wangleehom.com/tw/videos/?lang=cn&wg-choose-original=false",
+        "label": "打开官方现场影像"
+      },
+      "preview": {
+        "title": "心中的日月（2008 巡演录音）",
+        "album": "333297734",
+        "track": "333299057"
+      },
+      "picture": "media/leehom-piano.webp",
+      "pictureAlt": "王力宏",
+      "clip": "media/leehom-piano.mp4",
+      "caption": "照片：王力宏拉斯维加斯演出 · 2007",
+      "motionSeconds": 20.0
+    },
+    {
+      "label": "2011",
+      "title": "火力全开",
+      "officialPerformance": {
+        "bvid": "BV1BSBEBLExd",
+        "url": "https://www.bilibili.com/video/BV1BSBEBLExd/"
+      },
+      "text": "2011 年的《火力全开》把太鼓、嘻哈和中英文演唱放进同一首歌。记得《唯一》里主唱前面的空白吗？在这首歌里先把注意力交给鼓，听人声怎样在它的推进中进场。",
+      "layout": "score",
+      "tone": "red",
+      "display": "把鼓放到最前面",
+      "notes": [
+        [
+          "太鼓",
+          "重击"
+        ],
+        [
+          "说唱",
+          "咬住拍点"
+        ],
+        [
+          "中英切换",
+          "重音变化"
+        ]
+      ],
+      "listen": {
+        "url": "https://www.youtube.com/watch?v=gbUD5zaKl7E",
+        "label": "看《火力全开》官方 MV"
+      },
+      "preview": {
+        "title": "火力全开",
+        "album": "1587109573",
+        "track": "1587109574"
+      },
+      "picture": "media/leehom-conducting.webp",
+      "pictureAlt": "王力宏与香港管弦乐团演出",
+      "motionSeconds": 30.0
+    },
+    {
+      "label": "LEEHOM WANG",
+      "title": "从这四首开始",
+      "text": "先听《公转自转》的人声和低音，再记住《唯一》的副歌。到《心中的日月》，把耳朵交给远处的声音。最后，《盖世英雄》里，听京剧唱腔怎样踩进嘻哈节拍。",
+      "layout": "playlist",
+      "tone": "ink",
+      "display": "王力宏听歌索引",
+      "notes": [
+        [
+          "《公转自转》",
+          "律动",
+          "https://www.youtube.com/watch?v=fCvVQPXD0YE"
+        ],
+        [
+          "《唯一》",
+          "副歌旋律",
+          "https://www.youtube.com/watch?v=P7Qv4AV_StM"
+        ],
+        [
+          "《心中的日月》",
+          "空间与背景",
+          "https://www.youtube.com/watch?v=2B2IX7yTFvg"
+        ],
+        [
+          "《盖世英雄》",
+          "唱腔与鼓点",
+          "https://wangleehom.com/tw/album/heroes-of-earth/"
+        ]
+      ],
+      "picture": "media/leehom-portrait-stage.webp",
+      "pictureAlt": "王力宏",
+      "clip": "media/leehom-portrait-stage.mp4",
+      "motionSeconds": 28.7
+    },
+    {
+      "label": "片尾",
+      "title": "再听一遍。",
+      "text": "选一首想带走的歌。第二遍，只跟随这一页留给你的那个声音。",
+      "layout": "coda",
+      "tone": "cream",
+      "display": "同一首歌，换一只耳朵",
+      "picture": "media/leehom-press.webp",
+      "pictureAlt": "王力宏",
+      "photos": [
+        "media/leehom-portrait.webp"
+      ],
+      "lead": "听过旋律以后，也可以试着听一拍鼓、一个转音，或唱完之后的空白。"
+    }
+  ],
+  "coverArtwork": "media/leehom-portrait.webp",
+  "references": [
+    {
+      "label": "封面摄影：吕海强",
+      "url": "https://commons.wikimedia.org/wiki/File:一人·一张｜NO.150_王力宏.jpg"
+    },
+    {
+      "label": "CC BY 2.5（缩放与排版裁切）",
+      "url": "https://creativecommons.org/licenses/by/2.5/"
+    },
+    {
+      "label": "《公转自转》官方 MV",
+      "url": "https://www.youtube.com/watch?v=fCvVQPXD0YE"
+    },
+    {
+      "label": "《心中的日月》官方 MV",
+      "url": "https://www.youtube.com/watch?v=2B2IX7yTFvg"
+    },
+    {
+      "label": "索尼音乐《盖世英雄》专辑资料",
+      "url": "https://www.sonymusic.com.tw/album/蓋世英雄-王力宏-leehom-wang-82876782262/"
+    },
+    {
+      "label": "现场钢琴照片 · Chunsan · CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Leehom_xmas_concert_at_piano.jpg"
+    },
+    {
+      "label": "《唯一》安可照片 · Rita888 hsieh · CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:王力宏WANG_LEEHOM.JPG"
+    },
+    {
+      "label": "哈尔滨电影节肖像 · Lomomars · CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Wang_Leehom_at_Harbin_Film_Festival.jpg"
+    },
+    {
+      "label": "纳帕海风景 · Zhongguotravel · CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Napa_Lake.jpg"
+    },
+    {
+      "label": "照片裁切、调色和动态短片沿用 CC BY-SA 3.0",
+      "url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "label": "《唯一》安可照片的裁切和动态短片沿用 CC BY-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    {
+      "label": "索尼《心中的日月》采风与专辑资料",
+      "url": "https://www.sonymusic.com.tw/album/心中的日月-王力宏-leehom-wang-sdd0473/"
+    },
+    {
+      "label": "京剧扮相 · Shizhao · CC BY 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Cao_Cao_in_Beijing_Opera.JPG"
+    },
+    {
+      "label": "CC BY 3.0（缩放与排版裁切）",
+      "url": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+      "label": "1999 年金曲奖 · 国家文化记忆库",
+      "url": "https://tcmb.culture.tw/zh-tw/detail?id=507594&indexCode=Culture_Object"
+    },
+    {
+      "label": "2006 年金曲奖 · 国家文化记忆库",
+      "url": "https://tcmb.culture.tw/zh-tw/detail?id=507517&indexCode=Culture_Object"
+    },
+    {
+      "label": "香港指挥照 · Rita888 hsieh · CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:王力宏_WANG_LEE_HOM.JPG"
+    },
+    {
+      "label": "香港现场照 · Rita888 hsieh · CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:王力宏_wang_lee_hom.JPG"
+    },
+    {
+      "label": "活动肖像 · Rita888 hsieh · CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Alexander_LeeHom_Wang.jpg"
+    }
+  ],
+  "coverArtworkAlt": "吕海强拍摄的王力宏肖像"
+}

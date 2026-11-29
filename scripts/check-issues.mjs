@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
-const slugs = new Set(['agent', 'references', 'local-reference']);
+const slugs = new Set(['agent', 'references', 'watch', 'local-reference']);
 const imagePattern = /^media\/[\w/-]+\.(webp|png|jpe?g)$/i;
 const videoPattern = /^media\/[\w/-]+\.mp4$/i;
 
@@ -28,5 +28,15 @@ for (const filename of readdirSync('src/content').filter(name => name.endsWith('
     if (page.image && typeof page.alt !== 'string') throw new Error(`${location}: 图片需要 alt 字段`);
     checkMedia(page.image, imagePattern, location);
     checkMedia(page.video, videoPattern, location);
+    checkMedia(page.clip, videoPattern, location);
+    if (page.officialPerformance !== undefined) {
+      const { bvid, url } = page.officialPerformance ?? {};
+      if (typeof bvid !== 'string' || !/^BV[A-Za-z0-9]{10}$/.test(bvid)
+        || url !== `https://www.bilibili.com/video/${bvid}/`) {
+        throw new Error(`${location}: 官方现场来源须使用对应的哔哩哔哩原帖`);
+      }
+    }
+    checkMedia(page.picture, imagePattern, location);
+    page.photos?.forEach(photo => checkMedia(photo, imagePattern, location));
   });
 }
