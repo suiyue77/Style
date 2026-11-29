@@ -19,6 +19,10 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
   <header class="screen-top">
     <a class="screen-brand" href={sitePath()} aria-label="Style 首页">Style<span>.</span></a>
     <p class="screen-series">{label}</p>
+    {hasVideo && <div class="screen-media-controls">
+      <button type="button" class="screen-edge screen-jump" data-toggle-play hidden>播放</button>
+      <button type="button" class="screen-edge screen-jump" data-screen-sound aria-label="开启声音" aria-pressed="false">静音</button>
+    </div>}
     <a class="screen-edge" href={featured ? '#page-turn-films' : sitePath('#page-turn-films')}>案例库</a>
   </header>
   <div class:list={['screen-frame', { 'screen-frame-narrative': !music && !mediaOnly }]}>
@@ -42,8 +46,7 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
               </div>}
             </>
           )}
-          {video && <button type="button" class="screen-tap" aria-label="播放画面" data-toggle-play><span aria-hidden="true">{soundSample ? '播放有声样片' : '播放'}</span></button>}
-          {video && <p class="screen-error" role="status" hidden>影片加载失败，点画面重试。</p>}
+          {video && <p class="screen-error" role="status" hidden>影片加载失败，请点「播放」重试。</p>}
         </section>
         );
       })}
@@ -52,7 +55,6 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
       <button type="button" class="screen-control" data-screen-step="-1" aria-label="上一页" disabled>←</button>
       <button type="button" class="screen-control" data-screen-step="1" aria-label="下一页">→</button>
     </div>
-    {hasVideo && <button type="button" class="screen-control screen-sound" data-screen-sound aria-label="开启声音" aria-pressed="false">静音</button>}
   </div>
   <footer class="screen-bottom">
     <output aria-live="polite">1 / {issue.pages.length}</output>

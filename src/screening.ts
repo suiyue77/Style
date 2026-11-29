@@ -4,6 +4,7 @@ export function mountScreening(root: HTMLElement) {
   const output = root.querySelector('output')!;
   const back = root.querySelector<HTMLButtonElement>('[data-screen-step="-1"]')!;
   const next = root.querySelector<HTMLButtonElement>('[data-screen-step="1"]')!;
+  const toggle = root.querySelector<HTMLButtonElement>('[data-toggle-play]');
   const sound = root.querySelector<HTMLButtonElement>('[data-screen-sound]');
   const jump = root.querySelector<HTMLButtonElement>('[data-screen-jump]');
   const liveButton = root.querySelector<HTMLButtonElement>('[data-screen-live]');
@@ -14,20 +15,42 @@ export function mountScreening(root: HTMLElement) {
   let current = 0;
   let inView = false;
   let muted = true;
-  let sampleMuted = false;
-  const isSample = () => slides[current].hasAttribute('data-sound-sample');
   let manualPlay = false;
   let player: HTMLVideoElement | null = null;
+  let pendingPlay: HTMLVideoElement | null = null;
+  let autoplayBlocked: HTMLVideoElement | null = null;
+  let touching = false;
   let switching: ReturnType<typeof setTimeout> | undefined;
   const userPaused = new WeakSet<HTMLVideoElement>();
 
   function renderPlayback() {
-    const slide = slides[current];
-    const toggle = slide.querySelector<HTMLButtonElement>('[data-toggle-play]');
     if (!toggle) return;
+    toggle.hidden = player === null;
     const playing = player !== null && !player.paused;
-    toggle.setAttribute('aria-label', playing ? '暂停画面' : isSample() ? '播放有声样片' : '播放画面');
-    toggle.toggleAttribute('data-playing', playing);
+    toggle.textContent = playing ? '暂停' : '播放';
+    toggle.setAttribute('aria-label', playing ? '暂停画面' : '播放画面');
+  }
+
+  function renderSound() {
+    if (!sound) return;
+    const silent = muted || (autoplayBlocked !== null && autoplayBlocked === player);
+    sound.textContent = silent ? '静音' : '有声';
+    sound.setAttribute('aria-label', silent ? '开启声音' : '关闭声音');
+    sound.setAttribute('aria-pressed', String(!silent));
+  }
+
+  function startPlayback(video: HTMLVideoElement) {
+    pendingPlay = video;
+    void video.play().catch((error: DOMException) => {
+      if (player !== video || error.name !== 'NotAllowedError' || video.muted) return;
+      autoplayBlocked = video;
+      video.muted = true;
+      renderSound();
+      return video.play().catch(() => {});
+    }).finally(() => {
+      if (pendingPlay === video) pendingPlay = null;
+      if (player === video) renderPlayback();
+    });
   }
 
   function syncPlayback() {
@@ -36,8 +59,7 @@ export function mountScreening(root: HTMLElement) {
     if (target !== player) {
       if (player) {
         if (player.closest('[data-sound-sample]')) {
-          userPaused.add(player);
-          sampleMuted = false;
+          userPaused.delete(player);
         }
         player.pause();
         player.classList.remove('visible');
@@ -45,23 +67,19 @@ export function mountScreening(root: HTMLElement) {
         player.load();
       }
       player = target;
+      pendingPlay = null;
+      autoplayBlocked = null;
     }
     if (player) {
-      player.muted = isSample() ? sampleMuted : muted;
-      if (!userPaused.has(player) && (isSample() ? manualPlay : !reduced.matches || manualPlay)) {
+      player.muted = muted || autoplayBlocked === player;
+      if (!player.ended && !userPaused.has(player) && (!reduced.matches || manualPlay)) {
         if (!player.hasAttribute('src')) player.src = player.dataset.posterSrc!;
-        const active = player;
-        void active.play().catch(() => { if (player === active) renderPlayback(); });
+        if (player.paused && pendingPlay !== player) startPlayback(player);
       } else {
         player.pause();
       }
     }
-    if (sound) {
-      const silent = isSample() ? !player || player.paused || sampleMuted : muted;
-      sound.textContent = silent ? '静音' : '有声';
-      sound.setAttribute('aria-label', silent ? '开启声音' : '关闭声音');
-      sound.setAttribute('aria-pressed', String(!silent));
-    }
+    renderSound();
     renderPlayback();
   }
 
@@ -92,8 +110,7 @@ export function mountScreening(root: HTMLElement) {
 
   slides.forEach((slide, index) => {
     const video = slide.querySelector<HTMLVideoElement>('video');
-    const toggle = slide.querySelector<HTMLButtonElement>('[data-toggle-play]');
-    if (!video || !toggle) return;
+    if (!video) return;
     const error = slide.querySelector<HTMLElement>('.screen-error')!;
     video.addEventListener('playing', () => {
       if (player !== video) return;
@@ -104,30 +121,28 @@ export function mountScreening(root: HTMLElement) {
     video.addEventListener('pause', () => { if (current === index) renderPlayback(); });
     if (slide.hasAttribute('data-sound-sample')) video.loop = false;
     video.addEventListener('ended', () => {
-      if (player !== video) return;
-      if (isSample()) {
-        userPaused.add(video);
-        syncPlayback();
-      } else {
-        renderPlayback();
-      }
+      if (player === video) renderPlayback();
     });
     video.addEventListener('error', () => {
       if (player === video && video.hasAttribute('src')) error.hidden = false;
     });
-    toggle.addEventListener('click', () => {
-      if (current !== index || !inView) return;
-      if (!video.paused) userPaused.add(video);
-      else {
-        userPaused.delete(video);
-        manualPlay = true;
-        if (video.error) {
-          video.removeAttribute('src');
-          video.load();
-        }
+  });
+
+  toggle?.addEventListener('click', () => {
+    const video = player;
+    if (!video) return;
+    if (!video.paused) {
+      userPaused.add(video);
+    } else {
+      userPaused.delete(video);
+      manualPlay = true;
+      if (video.ended) video.currentTime = 0;
+      if (video.error) {
+        video.removeAttribute('src');
+        video.load();
       }
-      syncPlayback();
-    });
+    }
+    syncPlayback();
   });
 
   jump?.addEventListener('click', () => go(Number(jump.dataset.screenJump), true));
@@ -170,16 +185,8 @@ export function mountScreening(root: HTMLElement) {
   back.addEventListener('click', () => go(current - 1));
   next.addEventListener('click', () => go(current + 1));
   sound?.addEventListener('click', () => {
-    if (isSample() && player) {
-      if (!manualPlay || player.paused) {
-        sampleMuted = false;
-        slides[current].querySelector<HTMLButtonElement>('[data-toggle-play]')?.click();
-        return;
-      }
-      sampleMuted = !sampleMuted;
-    } else {
-      muted = !muted;
-    }
+    muted = autoplayBlocked === player && player !== null ? false : !muted;
+    autoplayBlocked = null;
     syncPlayback();
   });
   root.addEventListener('keydown', event => {
@@ -188,17 +195,26 @@ export function mountScreening(root: HTMLElement) {
     event.preventDefault();
     go(offsets[event.key]);
   });
-  deck.addEventListener('scroll', () => {
+  function settleScroll() {
     clearTimeout(switching);
-    if (deck.clientWidth && Math.abs(deck.scrollLeft / deck.clientWidth - current) > 0.25) {
-      if (player && isSample()) userPaused.add(player);
+    if (!touching) switching = setTimeout(selectNearest, 120);
+  }
+  deck.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+  for (const type of ['touchend', 'touchcancel']) {
+    deck.addEventListener(type, event => {
+      touching = (event as TouchEvent).touches.length > 0;
+      settleScroll();
+    }, { passive: true });
+  }
+  deck.addEventListener('scroll', () => {
+    if (deck.clientWidth && Math.abs(deck.scrollLeft / deck.clientWidth - current) > 0.1) {
       player?.pause();
     }
-    switching = setTimeout(selectNearest, 120);
+    settleScroll();
   }, { passive: true });
   deck.addEventListener('scrollend', () => {
     clearTimeout(switching);
-    selectNearest();
+    if (!touching) selectNearest();
   });
   new ResizeObserver(() => {
     deck.scrollTo({ left: current * deck.clientWidth, behavior: 'instant' });

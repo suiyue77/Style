@@ -35,16 +35,16 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .poster-reading { left:var(--rx); top:var(--ry); width:var(--rw); }
 .poster-kicker,.poster-title,.poster-display,.poster-body,.poster-lead { margin:0; }
 .poster-kicker { margin-bottom:1.1cqw; font:760 2.7cqw/1.2 var(--body); letter-spacing:.055em; }
-.music-poster .poster-title { max-width:none; font:950 var(--title)/.97 var(--body); white-space:pre-line; letter-spacing:-.064em; }
-.poster-display { margin-top:1.25cqw; font:880 4.8cqw/1 var(--body); }
+.music-poster .poster-title { max-width:none; font:850 var(--title)/1.13 var(--body); white-space:pre-line; letter-spacing:normal; text-wrap:wrap; overflow-wrap:normal; }
+.poster-display { margin-top:1.25cqw; font:760 4.8cqw/1.2 var(--body); }
 .poster-body,.poster-lead { font:610 var(--body-size)/var(--body-line) var(--body); letter-spacing:.012em; }
 .poster-lead { margin-top:2.9cqw; }
 .poster-notes { display:flex; list-style:none; margin:0; padding:0; left:var(--nx); top:var(--ny); width:var(--nw); gap:2cqw; }
-.poster-notes li { flex:1; display:grid; gap:.4cqw; }
-.poster-notes strong { font:950 6cqw/.99 var(--body); letter-spacing:-.065em; }
+.poster-notes li { flex:1; display:grid; gap:.65cqw; }
+.poster-notes strong { font:850 6cqw/1.16 var(--body); }
 .poster-notes span { font:720 2.55cqw/1.22 var(--body); }
-.poster-corner { top:3%; right:4%; font:760 3.5cqw/.86 var(--body); text-align:right; rotate:-17deg; }
-.poster-corner b { margin-inline-start:.55em; font-size:1.22em; }
+.poster-corner { top:3%; right:4%; font:760 3.1cqw/1.12 var(--body); text-align:right; rotate:-17deg; }
+.poster-corner b { margin-inline-start:.45em; font-size:inherit; }
 .poster-folio { left:50%; bottom:3.5%; translate:-50%; border:.28cqw solid currentColor; padding:.18em .32em; font:900 2.35cqw/1 var(--body); font-style:italic; }
 
 .poster-photo {
@@ -54,10 +54,12 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster .poster-photo img,.music-poster .poster-clip { z-index:0; object-fit:cover; object-position:center; background:none; }
 .music-poster .poster-clip { z-index:1; visibility:hidden; opacity:0; transition:opacity .2s ease-out; }
 .music-poster .poster-clip.visible { visibility:visible; opacity:1; }
-.poster-photo figcaption {
-  position:absolute; z-index:3; inset:auto auto .8cqw .9cqw;
-  color:#fff; background:#151319be; padding:.35cqw .65cqw; font:650 1.95cqw/1.18 var(--body);
+.poster-caption {
+  position:absolute; z-index:3; left:var(--caption-x, 5%); top:var(--caption-y);
+  max-width:90%; margin:0; color:#fff; background:#17151be8;
+  padding:.4cqw .75cqw; font:650 2.05cqw/1.25 var(--body);
 }
+.poster-photo:not(:has(img, .visible)) { background:transparent; }
 .poster-strip { position:absolute; left:4%; top:36%; width:92%; height:32%; display:flex; gap:1.1cqw; z-index:1; }
 .music-poster .poster-strip img { position:relative; flex:1 1 0; min-width:0; height:100%; object-fit:cover; z-index:0; }
 .music-poster.in-view .poster-photo:not(:has(video)) img { animation:poster-drift var(--motion-duration, 8s) ease-out both; }
@@ -83,7 +85,7 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster[data-page="2"] .poster-photo img,.music-poster[data-page="2"] .poster-clip { object-position:55% 45%; }
 .music-poster[data-page="2"] .poster-photo::after,.music-poster[data-page="15"] .poster-photo::after {
   content:""; position:absolute; inset:0; z-index:2;
-  background:linear-gradient(180deg,#0b080cf0,transparent 44%,#110e16c4 100%),#0b071b48;
+  background:linear-gradient(180deg,#0b080ce8 0%,#0b080cb8 31%,transparent 55%,#110e16d9 100%),#0b071b48;
 }
 .music-poster[data-page="2"] .poster-kicker,.music-poster[data-page="2"] .poster-notes { display:none; }
 .music-poster[data-page="2"] .poster-display { display:none; }
@@ -99,7 +101,11 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 
 .music-poster[data-page="4"] { --px:0; --py:15%; --pw:100%; --ph:85%; --hx:7%; --hy:11%; --hw:76%; --rx:7%; --ry:26%; --rw:53%; --nx:56%; --ny:46%; --nw:43%; --title:6.45cqw; --body-size:2.6cqw; }
 .music-poster[data-page="4"] .poster-photo img { object-position:51%; filter:brightness(.72); }
-.music-poster[data-page="4"] .poster-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 45%,#111015e8 86%),linear-gradient(#111015 1%,transparent 48%); }
+.music-poster[data-page="4"] .poster-photo::after {
+  content:""; position:absolute; inset:0; z-index:2;
+  background:linear-gradient(180deg,#111015f5 0%,#111015c9 34%,transparent 57%),
+    linear-gradient(90deg,transparent 43%,#111015d9 58%,#111015e8 100%);
+}
 .music-poster[data-page="4"] .poster-strip { left:69%; top:1%; width:32%; height:35%; transform:rotate(11deg); opacity:.3; }
 .music-poster[data-page="4"] .poster-strip img { filter:grayscale(1); }
 .music-poster[data-page="4"] .poster-kicker,.music-poster[data-page="4"] .poster-display { display:none; }
@@ -107,26 +113,26 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster[data-page="4"] .poster-notes li { display:flex; align-items:baseline; gap:1cqw; }
 .music-poster[data-page="4"] .poster-notes strong { font-size:4.6cqw; }
 
-.music-poster[data-page="5"] { --px:36%; --py:52%; --pw:69%; --ph:49%; --hx:5%; --hy:4%; --rx:5%; --ry:24%; --rw:81%; --nx:5%; --ny:68%; --nw:65%; --title:9.8cqw; }
+.music-poster[data-page="5"] { --px:36%; --py:52%; --pw:69%; --ph:49%; --hx:5%; --hy:4%; --rx:5%; --ry:26%; --rw:81%; --nx:5%; --ny:68%; --nw:65%; --title:8.8cqw; }
 .music-poster[data-page="5"] .poster-photo { clip-path:polygon(11% 35%,27% 9%,48% 0,100% 14%,100% 100%,0 100%); }
 .music-poster[data-page="5"] .poster-photo img { object-position:38% 55%; filter:saturate(1.5) contrast(1.2); }
 .music-poster[data-page="5"] .poster-kicker { display:none; }
 .music-poster[data-page="5"] .poster-display { color:#ffef58; font-size:3.75cqw; }
 .music-poster[data-page="5"] .poster-notes { display:grid; gap:3.4cqw; text-shadow:0 1px 5px #102548; }
 .poster-record { position:absolute; z-index:2; inset:38% 0 auto 4%; height:27%; }
-.poster-record span { display:grid; place-content:center; width:64%; height:100%; border:.6cqw solid #efeab3; background:linear-gradient(115deg,#8e351d,#d09921 32%,#3a621b 78%); font:950 7cqw/.92 var(--body); transform:rotate(-3deg); }
+.poster-record span { display:grid; place-content:center; width:64%; height:100%; border:.6cqw solid #efeab3; background:linear-gradient(115deg,#8e351d,#d09921 32%,#3a621b 78%); font:850 6.2cqw/1.12 var(--body); transform:rotate(-3deg); }
 .poster-record i { position:absolute; width:37%; right:1%; top:0; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#1c53a1 0 22%,#e5c333 23% 65%,#171719 67%); }
 .poster-record i::after { content:"2000"; position:absolute; left:33%; top:16%; color:#3a2d1a; font:800 4cqw var(--body); }
 .in-view .poster-record i { animation:record-spin var(--motion-duration, 11s) linear both; }
 @keyframes record-spin { to { rotate:360deg; } }
 
-.music-poster[data-page="6"] { --px:33%; --py:37%; --pw:67%; --ph:64%; --hx:4%; --hy:12%; --rx:4%; --ry:29%; --rw:88%; --title:8.8cqw; }
+.music-poster[data-page="6"] { --caption-x:34%; --caption-y:95%; --px:33%; --py:37%; --pw:67%; --ph:64%; --hx:4%; --hy:12%; --rx:4%; --ry:29%; --rw:88%; --title:8.8cqw; }
 .music-poster[data-page="6"] .poster-photo { clip-path:polygon(16% 0,66% 1%,100% 13%,100% 100%,0 100%,5% 56%,17% 48%,11% 27%); }
 .music-poster[data-page="6"] .poster-photo :is(img,video) { filter:grayscale(1) contrast(1.2); object-position:42%; }
 .music-poster[data-page="6"] .poster-kicker { display:none; }
 .music-poster[data-page="6"] .poster-reading { width:77%; background:#ffffffe6; padding:1cqw .8cqw; }
 
-.music-poster[data-page="7"] { --px:4%; --py:4%; --pw:92%; --ph:41%; --hx:4%; --hy:46.5%; --rx:7%; --ry:60%; --rw:84%; --nx:8%; --ny:84%; --nw:79%; --title:7.8cqw; }
+.music-poster[data-page="7"] { --caption-y:41%; --px:4%; --py:4%; --pw:92%; --ph:41%; --hx:4%; --hy:46.5%; --rx:7%; --ry:60%; --rw:84%; --nx:8%; --ny:83%; --nw:79%; --title:7.2cqw; }
 .music-poster[data-page="7"] .poster-photo :is(img,video) { filter:grayscale(1) contrast(1.19); }
 .music-poster[data-page="7"] .poster-kicker { display:none; }
 .music-poster[data-page="7"] .poster-reading { padding:3cqw 4cqw; text-align:center; }
@@ -139,16 +145,17 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .poster-confetti i:nth-child(5) { left:69%; top:44%; background:#ef7115; }
 .poster-confetti i:nth-child(6) { left:78%; top:42%; width:11%; background:#e84687; }
 .poster-confetti i:nth-child(7) { left:87%; top:73%; width:6%; background:#0ac154; }
-.poster-confetti i:nth-child(8) { left:22%; top:88%; width:6%; background:#1649c8; }
+.poster-confetti i:nth-child(8) { left:88%; top:91%; width:6%; background:#1649c8; }
 .in-view .poster-confetti i:nth-child(2n) { animation:confetti-drift 6s ease-in-out alternate infinite; }
 @keyframes confetti-drift { to { translate:1.2cqw -2cqw; } }
 
 .music-poster[data-page="8"] { --px:-11%; --py:36%; --pw:28%; --ph:32%; --hx:5%; --hy:9%; --rx:7%; --ry:72%; --rw:86%; --title:8.8cqw; }
+.music-poster[data-page="8"] .poster-photo :is(img,video) { object-position:center 28%; }
 .music-poster[data-page="8"] .poster-photo { rotate:-4deg; box-shadow:1cqw 1cqw #322d3254; border-right:2cqw solid #673c88; }
 .music-poster[data-page="8"] .poster-kicker { display:none; }
 .music-poster[data-page="8"] .poster-display { border-top:.6cqw solid var(--spot); padding-top:2.4cqw; font-size:4cqw; }
 
-.music-poster[data-page="9"] { --px:4%; --py:4%; --pw:92%; --ph:32%; --hx:4%; --hy:37%; --rx:4%; --ry:70%; --nx:4%; --ny:51%; --title:8.2cqw; }
+.music-poster[data-page="9"] { --caption-y:32%; --px:4%; --py:4%; --pw:92%; --ph:32%; --hx:4%; --hy:37%; --rx:4%; --ry:70%; --nx:4%; --ny:51%; --title:8.2cqw; }
 .music-poster[data-page="9"] .poster-photo img { object-position:center 57%; }
 .music-poster[data-page="9"] .poster-kicker { display:none; }
 .music-poster[data-page="9"] .poster-display { font-size:3.5cqw; }
@@ -169,7 +176,7 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster[data-page="11"] .poster-notes { display:grid; }
 .music-poster[data-page="11"] .poster-notes strong { font-size:3.9cqw; }
 
-.music-poster[data-page="12"] { --px:0; --py:29%; --pw:100%; --ph:57%; --hx:4%; --hy:1%; --hw:40%; --rx:48%; --ry:11%; --rw:45%; --nx:49%; --ny:74%; --nw:46%; --title:14cqw; --body-size:2.72cqw; }
+.music-poster[data-page="12"] { --caption-y:71%; --px:0; --py:29%; --pw:100%; --ph:57%; --hx:4%; --hy:4%; --hw:40%; --rx:48%; --ry:11%; --rw:45%; --nx:49%; --ny:74%; --nw:46%; --title:11cqw; --body-size:2.72cqw; }
 .music-poster[data-page="12"] .poster-photo {
   clip-path:polygon(0 1%,10% 9%,20% 19%,30% 28%,40% 34%,50% 37%,60% 37%,70% 33%,80% 24%,90% 13%,100% 0,100% 34%,90% 44%,80% 57%,70% 69%,60% 76%,50% 79%,40% 77%,30% 69%,20% 57%,10% 44%,0 31%);
 }
@@ -182,7 +189,6 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster[data-page="13"] .poster-kicker { display:none; }
 .music-poster[data-page="13"] .poster-photo { background:#ee8c37; }
 .music-poster[data-page="13"] .poster-photo :is(img,video) { filter:sepia(.72) contrast(1.22); mix-blend-mode:multiply; }
-.music-poster[data-page="13"] .poster-photo figcaption { left:38%; bottom:34%; }
 .music-poster[data-page="14"] { --px:0; --py:35%; --pw:100%; --ph:59%; --hx:4%; --hy:6%; --rx:4%; --ry:20%; --rw:72%; --nx:4%; --ny:87%; --nw:76%; --title:9.1cqw; }
 .music-poster[data-page="14"] .poster-photo {
   clip-path:polygon(0 5%,10% 15%,20% 25%,30% 34%,40% 40%,50% 43%,60% 40%,70% 33%,80% 22%,90% 10%,100% 0,100% 37%,90% 45%,80% 56%,70% 66%,60% 72%,50% 75%,40% 72%,30% 64%,20% 53%,10% 42%,0 35%);
@@ -193,6 +199,9 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 
 .music-poster[data-page="15"] { --px:0%; --py:0%; --pw:100%; --ph:100%; --hx:7%; --hy:10%; --rx:7%; --ry:78%; --rw:86%; --title:8.3cqw; }
 .music-poster[data-page="15"] .poster-photo :is(img,video) { filter:saturate(.75) brightness(.83); }
+.music-poster[data-page="15"] .poster-photo::after {
+  background:linear-gradient(180deg,#0b080cdc,transparent 42% 59%,#110e16c9 78%,#110e16ed);
+}
 .music-poster[data-page="15"] .poster-notes { display:none; }
 .music-poster[data-page="15"] .poster-display { font-size:3.5cqw; }
 
@@ -240,10 +249,14 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 }
 
 .poster-watermark {
-  position:absolute; inset:25% auto auto -2%; z-index:0;
-  font:950 20cqw/.84 var(--body); opacity:.085; letter-spacing:-.09em; rotate:-7deg;
+  position:absolute; inset:auto 5% 8% auto; z-index:0;
+  font:850 6.5cqw/1.15 var(--body); opacity:.12; text-align:right;
 }
-.music-poster[data-page="3"] { --ry:65%; --rw:87%; }
+.music-poster[data-page="3"] {
+  --ry:65%; --rw:87%; --py:32%; --ph:28%;
+}
+.music-poster[data-page="3"] .poster-lead { max-width:80%; }
+.music-poster[data-page="3"] .poster-photo:has(.visible) { z-index:2; }
 .music-poster[data-page="3"] .poster-strip { top:32%; height:28%; align-items:end; gap:0; }
 .music-poster[data-page="3"] .poster-strip img {
   height:95%; flex-basis:24%; margin-inline:-1%;
@@ -259,7 +272,7 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster[data-page="3"].in-view .poster-strip img:nth-child(5) { animation-delay:.48s; }
 @keyframes poster-cut-enter { from { translate:0 6px; opacity:.75; } }
 
-.music-poster[data-page="8"] { --rx:9%; --ry:72%; --rw:81%; }
+.music-poster[data-page="8"] { --px:23%; --py:39%; --pw:68%; --ph:29%; --rx:9%; --ry:72%; --rw:81%; }
 .music-poster[data-page="8"] .poster-lead { width:91%; font-size:2.8cqw; }
 .poster-spine { position:absolute; inset:38% auto auto -1%; width:16%; height:30%; z-index:2; }
 .poster-spine span {
@@ -288,7 +301,7 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
 .music-poster[data-page="9"] .poster-notes li:nth-child(3)::before { rotate:-12deg; }
 .music-poster[data-page="9"].in-view .poster-notes li::before { animation:poster-cut-enter .4s ease-out both; }
 
-.music-poster[data-page="13"] { --paper:#f7dc59; --py:17%; --ph:62%; --ry:75%; --rw:65%; }
+.music-poster[data-page="13"] { --caption-x:36%; --caption-y:65%; --paper:#f7dc59; --py:17%; --ph:62%; --ry:75%; --rw:65%; }
 .music-poster[data-page="13"] .poster-photo {
   background:#861b1a;
   clip-path:none;
@@ -303,6 +316,8 @@ body:has(.music-issue) { --canvas:#151516; --ink:#f8f6ed; --muted:#d3d0c7; --rul
   content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
   background:linear-gradient(132deg, #eb602b86, #ba40253d 48%, transparent 67%); mix-blend-mode:multiply;
 }
+.music-poster:is([data-page="6"],[data-page="13"]) .poster-folio { left:auto; right:4%; translate:0; }
+.music-poster[data-page="6"] .poster-folio { left:4%; right:auto; }
 .music-poster[data-page="13"] .poster-reading::before {
   content:""; display:block; width:17%; height:1.1cqw; margin-bottom:2cqw; rotate:-5deg; background:#c74c26;
 }

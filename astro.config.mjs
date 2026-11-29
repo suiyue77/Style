@@ -17,14 +17,17 @@ export default defineConfig({
           const extra = privateAudio && request.url?.match(
             /^\/private-reference\/(sound\/(?:0[2-9]|1[0-5])\.m4a|leehom-(?:0[2-9]|1[0-5])\.mp4|leehom-live-photo-(?:with-audio|sample)\.zip|leehom-png-sample\.zip)$/
           );
-          const path = match?.[1] ?? extra?.[1];
+          const localExport = privateAudio && request.url?.match(
+            /^\/exports\/(leehom-(?:live-photo|png)\.zip)$/
+          );
+          const path = match?.[1] ?? extra?.[1] ?? localExport?.[1];
           if (!path) return next();
           const file = new URL(`./.local-reference/${path}`, import.meta.url);
           const info = await stat(file).catch(() => null);
           if (!info?.isFile()) return next();
           const types = { mp4: 'video/mp4', webp: 'image/webp', m4a: 'audio/mp4', zip: 'application/zip' };
           response.setHeader('Content-Type', types[path.split('.').at(-1)]);
-          if (extra) response.setHeader('Cache-Control', 'private, no-store');
+          if (extra || localExport) response.setHeader('Cache-Control', 'private, no-store');
           const range = /\.(?:m4a|mp4)$/.test(path) && request.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
           if (range) {
             const start = Number(range[1]);
