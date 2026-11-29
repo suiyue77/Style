@@ -26,8 +26,9 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
       {issue.pages.map((page, index) => {
         const still = music ? (page.picture ?? page.photos?.[0]) : (page.image ?? (index === 0 ? issue.coverArtwork : undefined));
         const video = music ? page.clip : page.video;
+        const soundSample = index === sampleIndex && video === 'private-reference/leehom-14.mp4';
         return (
-        <section class:list={['screen-slide', { 'screen-music': music }]} aria-label={`第 ${index + 1} 页 · ${page.title}`}>
+        <section class:list={['screen-slide', { 'screen-music': music }]} aria-label={`第 ${index + 1} 页 · ${page.title}`} data-sound-sample={soundSample || undefined}>
           {still && <img class="screen-backdrop" src={sitePath(still)} alt="" aria-hidden="true" loading={index ? 'lazy' : 'eager'} />}
           {music ? <MusicPoster page={page} index={index} total={issue.pages.length} /> : (
             <>
@@ -41,7 +42,7 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
               </div>}
             </>
           )}
-          {video && <button type="button" class="screen-tap" aria-label="播放画面" data-toggle-play><span aria-hidden="true">播放</span></button>}
+          {video && <button type="button" class="screen-tap" aria-label="播放画面" data-toggle-play><span aria-hidden="true">{soundSample ? '播放有声样片' : '播放'}</span></button>}
           {video && <p class="screen-error" role="status" hidden>影片加载失败，点画面重试。</p>}
         </section>
         );
