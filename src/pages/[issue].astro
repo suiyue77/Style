@@ -1,7 +1,8 @@
 ---
 import { paths } from '../issue-paths.js';
 import Reader from '../Reader.astro';
+import LeehomReader from '../LeehomReader.astro';
 export function getStaticPaths() { return paths(); }
 const { issue } = Astro.props;
 ---
-<Reader issue={issue} />
+{issue.slug === 'leehom' ? <LeehomReader issue={issue} /> : <Reader issue={issue} />}

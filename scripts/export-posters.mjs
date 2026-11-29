@@ -1,0 +1,149 @@
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { mkdirSync, mkdtempSync, existsSync, renameSync, rmSync, writeFileSync, copyFileSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.STYLE_PLAYWRIGHT ?? 'playwright');
+const url = process.argv[2] ?? 'http://127.0.0.1:47833/leehom/';
+const referenceAudio = process.argv[3] && resolve(process.argv[3]);
+const publicOutput = resolve('public/exports');
+const privateOutput = resolve('.local-reference');
+const work = mkdtempSync(join(tmpdir(), 'style-export-'));
+const run = (command, args, cwd = work) => execFileSync(command, args, { cwd, stdio: 'inherit', timeout: 90_000 });
+const ffmpeg = args => run('ffmpeg', ['-nostdin', '-y', '-v', 'error', ...args]);
+
+const png = join(work, 'png');
+const live = join(work, 'live');
+const sound = join(work, 'sound');
+const liveSound = join(work, 'live-with-reference-audio');
+const frames = join(work, 'frames');
+for (const directory of [png, live, sound, liveSound, frames]) mkdirSync(directory);
+
+let browser;
+try {
+  const pair = join(work, 'make-live-photo');
+  run('swiftc', ['-suppress-warnings', resolve('scripts/make-live-photo.swift'), '-o', pair]);
+  browser = await chromium.launch({ executablePath: process.env.STYLE_CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' });
+  const page = await browser.newPage({ viewport: { width: 540, height: 720 }, reducedMotion: 'no-preference' });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.addStyleTag({ content: `
+    html, body { overflow: hidden !important; }
+    .music-issue { width: 540px !important; }
+    .music-issue > .masthead, .pagination, .poster-audio, .issue-sources, .poster-export, .poster-local-sound { display: none !important; }
+    .poster-clip { transition: none !important; }
+    .music-issue .deck { scroll-snap-type: none; }
+  ` });
+  const cards = page.locator('.music-poster');
+  const total = await cards.count();
+  if (total !== 16) throw new Error(`Expected 16 posters at ${url}, found ${total}.`);
+  for (let index = 0; index < total; index++) {
+    const number = String(index + 1).padStart(2, '0');
+    const name = `leehom-${number}`;
+    const card = cards.nth(index);
+    await card.evaluate(async node => {
+      const deck = node.parentElement;
+      deck.scrollTo({ left: Array.from(deck.children).indexOf(node) * deck.clientWidth, behavior: 'instant' });
+      for (const img of node.querySelectorAll('img')) {
+        img.loading = 'eager';
+        await img.decode();
+      }
+      await document.fonts.ready;
+    });
+    await page.waitForFunction(n => document.querySelector('output')?.textContent?.startsWith(`${n} /`), index + 1);
+    await card.evaluate(node => {
+      for (const animation of node.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+      const clip = node.querySelector('video');
+      if (clip) clip.style.visibility = 'hidden';
+    });
+    const still = join(png, `${name}.png`);
+    await page.screenshot({ path: still });
+    const motion = index > 0 && index < total - 1;
+    let input;
+    if (motion) {
+      const frameCount = 18;
+      for (let frame = 0; frame < frameCount; frame++) {
+        await card.evaluate(async (node, frame) => {
+          const time = frame / 6;
+          for (const animation of node.getAnimations({ subtree: true })) {
+            animation.pause();
+            animation.currentTime = time * 1000;
+          }
+          const clip = node.querySelector('video');
+          if (!clip || frame === 0) return;
+          if (!clip.src) clip.src = clip.dataset.posterSrc;
+          if (clip.readyState < 2) await new Promise((resolve, reject) => {
+            clip.addEventListener('loadeddata', resolve, { once: true });
+            clip.addEventListener('error', reject, { once: true });
+          });
+          clip.pause();
+          clip.style.visibility = 'visible';
+          clip.classList.add('visible');
+          await new Promise(resolve => {
+            clip.addEventListener('seeked', resolve, { once: true });
+            clip.currentTime = time;
+          });
+        }, frame);
+        await page.screenshot({ path: join(frames, `${frame}.png`) });
+      }
+      copyFileSync(join(frames, '6.png'), still);
+      input = ['-framerate', '6', '-i', join(frames, '%d.png')];
+    } else {
+      input = ['-loop', '1', '-framerate', '24', '-i', still];
+    }
+    const movie = join(work, 'poster.mp4');
+    ffmpeg([...input, '-t', '3', '-vf', 'fps=24', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', movie]);
+    const prefix = join(live, name);
+    run(pair, [still, movie, prefix]);
+    run(pair, ['--verify', prefix]);
+
+    if (referenceAudio) {
+      const source = join(referenceAudio, `${number}.mp4`);
+      const localPrefix = join(liveSound, name);
+      if (existsSync(source)) {
+        const audio = join(sound, `${number}.m4a`);
+        ffmpeg(['-i', source, '-map', '0:a:0', '-vn', '-c:a', 'aac', '-b:a', '144k', '-movflags', '+faststart', audio]);
+        const soundtrack = join(work, 'with-sound.mp4');
+        ffmpeg(['-i', movie, '-i', audio, '-map', '0:v:0', '-map', '1:a:0', '-t', '3',
+          '-c:v', 'copy', '-c:a', 'aac', soundtrack]);
+        run(pair, [still, soundtrack, localPrefix]);
+        run(pair, ['--verify', localPrefix]);
+      } else {
+        for (const extension of ['jpg', 'mov'])
+          copyFileSync(`${prefix}.${extension}`, `${localPrefix}.${extension}`);
+      }
+    }
+  }
+
+  const issue = JSON.parse(readFileSync('src/content/leehom.json', 'utf8'));
+  const credits = issue.references.map(({ label, url }) => `${label}\n${url}`).join('\n\n');
+  for (const directory of [png, live, ...(referenceAudio ? [liveSound] : [])]) {
+    writeFileSync(join(directory, 'CREDITS.txt'), `王力宏声音档案\n\n${credits}\n`);
+  }
+  const guide = '每页是一组同名 JPG 和 MOV。解压后在 Mac「照片」中成对导入。网页下载 ZIP 不会直接写入 iPhone 相册。\n';
+  writeFileSync(join(live, 'IMPORT.txt'), guide);
+  if (referenceAudio) writeFileSync(join(liveSound, 'IMPORT.txt'), guide + '本包含用户提供的参考原声，仅用于本机。\n');
+  const archives = [
+    [png, 'leehom-png.zip', publicOutput],
+    [live, 'leehom-live-photo.zip', publicOutput],
+    ...(referenceAudio ? [[liveSound, 'leehom-live-photo-with-audio.zip', privateOutput]] : [])
+  ];
+  for (const [source, name, output] of archives) {
+    mkdirSync(output, { recursive: true });
+    const archive = join(work, name);
+    run('zip', ['-q', '-r', archive, '.'], source);
+    renameSync(archive, join(output, name));
+  }
+  if (referenceAudio) {
+    const destination = join(privateOutput, 'sound');
+    mkdirSync(destination, { recursive: true });
+    for (const file of readdirSync(sound)) copyFileSync(join(sound, file), join(destination, file));
+  }
+} finally {
+  await browser?.close();
+  rmSync(work, { recursive: true, force: true });
+}

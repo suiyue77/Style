@@ -1,0 +1,30 @@
+---
+import Screening from '../../Screening.astro';
+import firstLight from '../../content/first-light.json';
+import leehom from '../../content/leehom.json';
+import { referenceIssue, references } from '../../reference-library.js';
+
+export function getStaticPaths() {
+  const mamase = references.find(item => item.slug === 'mamase-mamasa')!;
+  const issue = referenceIssue(mamase, import.meta.env.DEV);
+  return [
+    { params: { edition: 'archive' }, props: { issue, label: 'HTML 初版', details: 'references/mamase-mamasa/html/', mediaOnly: true } },
+    { params: { edition: 'reference' }, props: { issue, label: 'Astro 复刻', details: 'references/mamase-mamasa/', mediaOnly: true } },
+    { params: { edition: 'first-light' }, props: { issue: firstLight, label: firstLight.title, details: 'first-light/' } },
+    { params: { edition: 'leehom' }, props: { issue: leehom, label: '王力宏', details: 'leehom/' } },
+  ];
+}
+const { issue, label, details, mediaOnly } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content={issue.subtitle} />
+  <title>{label} · Style 放映</title>
+</head>
+<body class="screen-page">
+  <main><Screening issue={issue} label={label} details={details} mediaOnly={mediaOnly} /></main>
+</body>
+</html>

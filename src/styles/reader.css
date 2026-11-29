@@ -54,9 +54,9 @@ a:focus-visible, button:focus-visible, .deck:focus-visible {
   background: var(--paper);
   color: var(--page-ink);
 }
-.card:nth-child(4n + 2) { --paper: #dbe4db; --folio-rule: #95a296; }
-.card:nth-child(4n + 3) { --paper: #eadcd0; --folio-rule: #ac9587; }
-.card:nth-child(4n + 4) { --paper: #e1e1eb; --folio-rule: #a2a2b5; }
+.card:not(.music-poster):nth-child(4n + 2) { --paper: #dbe4db; --folio-rule: #95a296; }
+.card:not(.music-poster):nth-child(4n + 3) { --paper: #eadcd0; --folio-rule: #ac9587; }
+.card:not(.music-poster):nth-child(4n + 4) { --paper: #e1e1eb; --folio-rule: #a2a2b5; }
 .card.cover { --paper: #273c31; --page-ink: var(--light); --folio-rule: #b2c1b5; }
 .card.illustrated { background: #262724; }
 .card.illustrated::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgb(18 21 19 / .45), transparent 35%, rgb(13 15 13 / .87)); pointer-events: none; }

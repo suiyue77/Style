@@ -1,4 +1,6 @@
 ---
+import Screening from '../Screening.astro';
+import leehom from '../content/leehom.json';
 import { cases } from '../case-library.js';
 import { sitePath } from '../issue-paths.js';
 import '../styles/reader.css';
@@ -7,11 +9,12 @@ import '../styles/reader.css';
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Style 案例库，展示参考作品、复刻版本和原创延伸。" />
   <title>案例库 · Style</title>
 </head>
 <body>
+  <Screening issue={leehom} label="王力宏" details="leehom/" featured />
   <main class="case-library">
     <header class="case-header">
       <a class="wordmark" href={sitePath()} aria-label="Style 首页">Style<span>.</span></a>
@@ -43,10 +46,8 @@ import '../styles/reader.css';
                 <h3>{edition.title}</h3>
                 <p>{edition.summary}</p>
                 <div class="case-actions">
-                  <a href={sitePath(edition.path)} aria-label={`打开 ${edition.title}`}>打开<span aria-hidden="true"> ↗</span></a>
-                  <details data-preview={sitePath(edition.path)} data-title={edition.title}>
-                    <summary aria-label={`在首页预览 ${edition.title}`}>在首页预览</summary>
-                  </details>
+                  <a href={sitePath(edition.screening)} aria-label={`放映 ${edition.title}`}>放映 <span aria-hidden="true">↗</span></a>
+                  <a href={sitePath(edition.path)} aria-label={`打开原版 ${edition.title}`}>原版</a>
                 </div>
               </div>
             </li>
@@ -55,21 +56,5 @@ import '../styles/reader.css';
       </section>
     ))}
   </main>
-  <script>
-    for (const details of document.querySelectorAll<HTMLDetailsElement>('[data-preview]')) {
-      details.addEventListener('toggle', () => {
-        const existing = details.querySelector('iframe');
-        if (!details.open) {
-          existing?.remove();
-          return;
-        }
-        if (existing) return;
-        const frame = document.createElement('iframe');
-        frame.src = details.dataset.preview!;
-        frame.title = details.dataset.title!;
-        details.append(frame);
-      });
-    }
-  </script>
 </body>
 </html>

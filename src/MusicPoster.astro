@@ -1,0 +1,49 @@
+---
+import { sitePath as asset } from './issue-paths.js';
+
+const { page, index, total } = Astro.props;
+const number = index + 1;
+const Heading = index === 0 ? 'h1' : 'h2';
+---
+<article class:list={['card', 'music-poster', page.tone, { 'live-poster': number > 1 && number < total }]}
+  data-page={number} style={page.motionSeconds && `--motion-duration:${page.motionSeconds}s`} aria-label={`第 ${number} 页`}>
+  {((page.picture && number !== 8) || page.clip) && <figure class="poster-photo">
+    {page.picture && <img src={asset(page.picture)} alt={page.pictureAlt ?? '王力宏'} loading={index ? 'lazy' : 'eager'} />}
+    {page.clip && <video class="poster-clip" data-poster-src={asset(page.clip)} data-seconds={page.motionSeconds} loop muted playsinline preload="none" aria-hidden="true"></video>}
+    {page.caption && <figcaption>{page.caption}</figcaption>}
+  </figure>}
+  {page.photos && <div class="poster-strip">
+    {page.photos.map((file: string) => <img src={asset(file)} alt="王力宏" loading="lazy" />)}
+  </div>}
+  {number === 3 && <span class="poster-watermark" aria-hidden="true">REVOLUTION<br/>1998</span>}
+  {number === 8 && <div class="poster-spine" aria-hidden="true">
+    <span>王力宏　心中的日月　·　2004</span><i></i>
+  </div>}
+  {number === 5 && <div class="poster-record" aria-hidden="true">
+    <span>王力宏<br/>永远的<br/>第一天</span><i></i>
+  </div>}
+  {number === 2 && <div class="poster-track-credit">
+    <span aria-hidden="true"></span><strong>《公转自转》</strong><small>王力宏 · 1998</small>
+  </div>}
+  {number === 7 && <div class="poster-confetti" aria-hidden="true">{Array.from({ length: 8 }, () => <i></i>)}</div>}
+  <div class="poster-heading">
+    <p class="poster-kicker">{page.label}</p>
+    <Heading class="poster-title">{page.title}</Heading>
+    <p class="poster-display">{page.display}</p>
+    {page.lead && <p class="poster-lead">{page.lead}</p>}
+  </div>
+  <div class="poster-reading">
+    {number === 2 && <div class="poster-track-credit">
+    <span aria-hidden="true"></span><strong>《公转自转》</strong><small>王力宏 · 1998</small>
+  </div>}
+  {number === 7 && <svg class="poster-outline" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M7 30 Q31 15 79 13 L131 8 Q164 16 198 9 Q236 2 263 13 L327 11 Q391 17 394 42 L391 91 Q400 127 369 139 L319 146 Q267 151 220 148 L148 155 Q96 144 52 147 L18 134 Q4 125 7 100 L2 66 Z" />
+    </svg>}
+    <p class="poster-body">{page.text}</p>
+  </div>
+  {page.notes && number !== 3 && <ul class="poster-notes">
+    {page.notes.map(([name, detail]: [string, string]) => <li><strong>{name}</strong><span>{detail}</span></li>)}
+  </ul>}
+  <span class="poster-corner" aria-hidden="true">王 <b>力</b><br/>宏</span>
+  <span class="poster-folio" aria-hidden="true">STYLE</span>
+</article>

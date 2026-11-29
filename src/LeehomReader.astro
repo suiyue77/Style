@@ -1,0 +1,301 @@
+---
+import "./styles/reader.css";
+import "./styles/music-poster.css";
+import { existsSync } from "node:fs";
+import MusicPoster from "./MusicPoster.astro";
+import { sitePath as asset } from "./issue-paths.js";
+
+const { issue } = Astro.props;
+const isMusicIssue = issue.slug === 'leehom';
+const localAudio = isMusicIssue && import.meta.env.DEV && process.env.STYLE_PRIVATE_AUDIO === '1'
+  && existsSync('.local-reference/leehom-live-photo-with-audio.zip');
+const exportsAvailable = isMusicIssue && existsSync('public/exports/leehom-live-photo.zip')
+  && existsSync('public/exports/leehom-png.zip');
+const localReference = issue.slug === 'local-reference';
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={issue.subtitle} />
+  <title>{issue.title} · Style</title>
+</head>
+<body>
+  <main class:list={['reader', { 'music-issue': isMusicIssue }]}>
+    <header class="masthead">
+      <a class="wordmark" href={asset('')} aria-label="Style 首页">Style<span>.</span></a>
+      <div class="masthead-details">
+        <p>生活与科研微杂志</p>
+        <p class="edition-length">图文 · {issue.pages.length} 页</p>
+      </div>
+      {(exportsAvailable || localAudio) && <button type="button" class="poster-export-open" data-open-export>导出 16 页</button>}
+      <a class="reader-guide" href={asset('agent/')}>阅读索引</a>
+    </header>
+    <section class="issue" aria-label={issue.title}>
+    <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
+      {issue.pages.map((page, index) => isMusicIssue ? (
+        <MusicPoster page={page} index={index} total={issue.pages.length} />
+      ) : (
+        <article class:list={['card', { reference: localReference, cover: index === 0, illustrated: index === 0 && issue.coverArtwork, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
+          {page.image && <img src={asset(page.image)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
+          {page.video && <video data-src={asset(page.video)} playsinline preload="none" aria-label={page.videoLabel ?? page.title}></video>}
+          {index === 0 && issue.coverArtwork &&
+            <img class="cover-artwork" src={asset(issue.coverArtwork)} alt={issue.coverArtworkAlt ?? ''} fetchpriority="high" />}
+          <p class="label">{page.label}</p>
+          <div class="copy">
+            {index === 0 ? <h1>{page.title}</h1> : <h2>{page.title}</h2>}
+            {page.text && <p>{page.text}</p>}
+          </div>
+          {page.video && <button class="play" type="button">播放</button>}
+        </article>
+      ))}
+    </div>
+    <nav class="pagination" aria-label="翻页">
+      <button data-step="-1" type="button" aria-label="上一页" disabled>←</button>
+      <div class="reading-position">
+        <output aria-live="polite">1 / {issue.pages.length}</output>
+        <progress aria-label="阅读进度" value="1" max={issue.pages.length}></progress>
+      </div>
+      <button data-step="1" type="button" aria-label="下一页">下一页 <span aria-hidden="true">→</span></button>
+    </nav>
+    {localAudio && <div class="poster-local-sound">
+      <button type="button" aria-pressed="false" data-local-sound>♪ 播放参考原声</button>
+      <audio data-base={asset('private-reference/sound/')} preload="none"></audio>
+    </div>}
+    {isMusicIssue && <div class="poster-audio" aria-label="本页原曲">
+      {issue.pages.map((page, index) => <div class="poster-audio-page" hidden={index !== 0}>
+        {page.preview && <button class="poster-audio-play" type="button"
+          data-album={page.preview.album} data-track={page.preview.track} data-song={page.preview.title}>♪ 试听《{page.preview.title}》</button>}
+        {page.listen && <a href={page.listen.url} target="_blank" rel="noopener noreferrer">{page.listen.label} ↗</a>}
+        {page.notes?.filter((note: string[]) => note[2]).map(([name, , url]: string[]) =>
+          <a href={url} target="_blank" rel="noopener noreferrer">{name} ↗</a>)}
+      </div>)}
+    </div>}
+  {isMusicIssue && <dialog class="poster-player" aria-labelledby="poster-player-title">
+    <div class="poster-player-bar">
+      <p id="poster-player-title"></p>
+      <form method="dialog"><button type="submit" aria-label="关闭原曲">关闭 ×</button></form>
+    </div>
+    <div class="poster-player-frame"></div>
+    <a class="poster-player-out" target="_blank" rel="noopener noreferrer">在 Apple Music 打开 ↗</a>
+  </dialog>}
+    {issue.references && <details class="issue-sources">
+      <summary>原曲与素材来源</summary>
+      <ul>{issue.references.map(({ label, url }: { label: string, url: string }) => <li><a href={url}>{label}</a></li>)}</ul>
+    </details>}
+    </section>
+  </main>
+  {(exportsAvailable || localAudio) && <dialog class="poster-export" aria-labelledby="poster-export-title">
+    <div class="poster-player-bar">
+      <h2 id="poster-export-title">导出 16 页</h2>
+      <form method="dialog"><button aria-label="关闭导出">关闭 ×</button></form>
+    </div>
+    <label for="poster-format">下载格式</label>
+    <select id="poster-format">
+      {localAudio && <option value={asset('private-reference/leehom-live-photo-with-audio.zip')}>Live Photo · 参考原声 · 本机</option>}
+      {exportsAvailable && <option value={asset('exports/leehom-live-photo.zip')}>Live Photo · 仅画面 · JPG + MOV</option>}
+      {exportsAvailable && <option value={asset('exports/leehom-png.zip')}>PNG · 静态海报</option>}
+    </select>
+    <p>Live Photo 下载为 ZIP。解压后，在 Mac「照片」中成对导入同名 JPG 和 MOV。《火力全开》官摄目前仅供网页播放，整期下载暂未包含王力宏原曲。</p>
+    <a class="poster-export-download" href={asset(localAudio ? 'private-reference/leehom-live-photo-with-audio.zip' : 'exports/leehom-live-photo.zip')} download>下载 16 页</a>
+  </dialog>}
+  <script>
+    const deck = document.querySelector<HTMLElement>('.deck')!;
+    const cards = [...deck.querySelectorAll('article')];
+    const count = document.querySelector('output')!;
+    const progress = document.querySelector('progress')!;
+    const previous = document.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
+    const next = document.querySelector<HTMLButtonElement>('[data-step="1"]')!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = 0;
+    let activeClip: HTMLVideoElement | null = null;
+    let clipDelay: ReturnType<typeof setTimeout> | undefined;
+    let clipEnd: ReturnType<typeof setTimeout> | undefined;
+    const player = document.querySelector<HTMLDialogElement>('.poster-player');
+    const playerFrame = player?.querySelector('.poster-player-frame');
+    const audioBar = document.querySelector('.poster-audio');
+    const audioPages = [...document.querySelectorAll<HTMLElement>('.poster-audio-page')];
+    const localSound = document.querySelector<HTMLAudioElement>('.poster-local-sound audio');
+    const soundToggle = document.querySelector<HTMLButtonElement>('[data-local-sound]');
+    const exportDialog = document.querySelector<HTMLDialogElement>('.poster-export');
+    const exportFormat = exportDialog?.querySelector<HTMLSelectElement>('select');
+    const downloadLink = exportDialog?.querySelector<HTMLAnchorElement>('.poster-export-download');
+    let soundEnabled = false;
+
+    function syncLocalSound() {
+      if (!localSound) return;
+      if (!soundEnabled || document.hidden || player?.open || exportDialog?.open || current === 0 || current === cards.length - 1) {
+        localSound.pause();
+        return;
+      }
+      const page = String(current + 1).padStart(2, '0');
+      if (localSound.dataset.page !== page) {
+        localSound.dataset.page = page;
+        localSound.src = `${localSound.dataset.base}${page}.m4a`;
+      }
+      if (localSound.paused && !localSound.ended) void localSound.play().catch(() => {});
+    }
+
+    soundToggle?.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+      soundToggle.textContent = soundEnabled ? '♪ 参考原声已开启' : '♪ 播放参考原声';
+      syncLocalSound();
+    });
+    if (exportDialog && exportFormat && downloadLink) {
+      document.querySelector('[data-open-export]')?.addEventListener('click', () => {
+        exportDialog.showModal();
+        syncClip();
+        syncLocalSound();
+      });
+      exportFormat.addEventListener('change', () => { downloadLink.href = exportFormat.value; });
+      exportDialog.addEventListener('close', () => {
+        syncClip();
+        syncLocalSound();
+      });
+    }
+
+    function syncClip() {
+      const clip = cards[current]?.querySelector<HTMLVideoElement>('.poster-clip');
+      const target = document.hidden || motion.matches || exportDialog?.open ? null : clip ?? null;
+      if (target === activeClip) return;
+      clearTimeout(clipDelay);
+      clearTimeout(clipEnd);
+      if (activeClip) {
+        activeClip.pause();
+        activeClip.classList.remove('visible');
+        if (activeClip.hasAttribute('src')) {
+          activeClip.removeAttribute('src');
+          activeClip.load();
+        }
+      }
+      activeClip = target;
+      if (!target) return;
+      clipDelay = setTimeout(async () => {
+        if (!target.src) target.src = target.dataset.posterSrc!;
+        try {
+          await target.play();
+          if (activeClip !== target) {
+            target.pause();
+            return;
+          }
+          target.classList.add('visible');
+          const seconds = Number(target.dataset.seconds);
+          if (seconds > 0) {
+            clipEnd = setTimeout(() => {
+              target.pause();
+              target.classList.remove('visible');
+            }, seconds * 1000);
+          }
+        } catch {
+          target.classList.remove('visible');
+        }
+      }, 170);
+    }
+
+    if (player && playerFrame) {
+      player.addEventListener('close', () => {
+        playerFrame.replaceChildren();
+        syncClip();
+        syncLocalSound();
+      });
+      audioBar?.addEventListener('click', event => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-album][data-track]');
+        if (!button) return;
+        const frame = document.createElement('iframe');
+        const route = `/tw/album/${button.dataset.album}?i=${button.dataset.track}`;
+        frame.title = `试听《${button.dataset.song}》`;
+        frame.src = `https://embed.music.apple.com${route}`;
+        frame.allow = 'autoplay; encrypted-media; clipboard-write';
+        frame.sandbox.add('allow-forms', 'allow-popups', 'allow-same-origin', 'allow-scripts',
+          'allow-top-navigation-by-user-activation', 'allow-popups-to-escape-sandbox');
+        player.querySelector('p')!.textContent = frame.title;
+        player.querySelector<HTMLAnchorElement>('.poster-player-out')!.href =
+          `https://music.apple.com${route}`;
+        playerFrame.replaceChildren(frame);
+        if (!player.open) player.show();
+        syncClip();
+        syncLocalSound();
+      });
+      motion.addEventListener('change', syncClip);
+    }
+
+    function update() {
+      if (!deck.clientWidth) return;
+      current = Math.max(0, Math.min(cards.length - 1, Math.round(deck.scrollLeft / deck.clientWidth)));
+      if (progress.value !== current + 1) {
+        if (player?.open) player.close();
+        progress.value = current + 1;
+        count.value = `${current + 1} / ${cards.length}`;
+        audioPages.forEach((row, index) => {
+          if (index !== current && row.contains(document.activeElement)) deck.focus({ preventScroll: true });
+          row.hidden = index !== current;
+        });
+      }
+      previous.disabled = current === 0;
+      next.disabled = current === cards.length - 1;
+      cards.forEach((card, index) => {
+        if (card.classList.contains('live-poster')) {
+          card.classList.toggle('in-view', index === current && !document.hidden);
+        }
+        if (card.classList.contains('music-poster')) {
+          card.inert = index !== current;
+        }
+        const play = card.querySelector<HTMLButtonElement>('.play');
+        if (play) {
+          play.tabIndex = index === current ? 0 : -1;
+          if (index !== current && document.activeElement === play) deck.focus({ preventScroll: true });
+        }
+        if (index !== current || document.hidden) card.querySelector('video')?.pause();
+      });
+      syncClip();
+      syncLocalSound();
+    }
+
+    function go(index: number, jump = false) {
+      const target = Math.max(0, Math.min(cards.length - 1, index));
+      deck.scrollTo({ left: target * deck.clientWidth, behavior: jump || motion.matches ? 'instant' : 'smooth' });
+    }
+
+    deck.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('visibilitychange', update);
+    deck.addEventListener('keydown', event => {
+      const targets: Record<string, number> = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: cards.length - 1 };
+      if (!(event.key in targets)) return;
+      event.preventDefault();
+      go(targets[event.key], event.key === 'Home' || event.key === 'End');
+    });
+    previous.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+
+    cards.forEach((card, index) => {
+      const video = card.querySelector('video');
+      const button = card.querySelector<HTMLButtonElement>('.play');
+      if (!video || !button) return;
+      video.addEventListener('playing', () => {
+        card.classList.add('started');
+        button.textContent = '暂停';
+      });
+      video.addEventListener('pause', () => { button.textContent = '播放'; });
+      video.addEventListener('ended', () => { button.textContent = '重播'; });
+      button.addEventListener('click', async () => {
+        if (!video.paused) { video.pause(); return; }
+        button.textContent = '加载中…';
+        if (!video.src) video.src = video.dataset.src!;
+        try {
+          await video.play();
+          if (current !== index || document.hidden) video.pause();
+        }
+        catch {
+          video.removeAttribute('src');
+          video.load();
+          card.classList.remove('started');
+          button.textContent = '重试播放';
+        }
+      });
+    });
+    update();
+  </script>
+</body>
+</html>
