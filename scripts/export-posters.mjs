@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, existsSync, renameSync, rmSync, writeFileSync, copyFileSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { leehomLocalMediaStem } from '../src/leehom-media-files.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.STYLE_PLAYWRIGHT ?? 'playwright');
@@ -53,7 +54,8 @@ try {
     const name = `leehom-${number}`;
     const still = join(png, `${name}.png`);
     const prefix = join(live, name);
-    const clip = join(privateOutput, `${name}.mp4`);
+    const mediaStem = leehomLocalMediaStem(privateOutput, variant, number);
+    const clip = join(privateOutput, `${mediaStem}.mp4`);
     const card = cards.nth(index);
     await card.evaluate(async node => {
       const deck = node.parentElement;
@@ -83,7 +85,7 @@ try {
       ffmpeg(['-ss', '1', '-i', clip, '-frames:v', '1', keyframe]);
       run(pair, [keyframe, clip, prefix]);
       run(pair, ['--verify', prefix]);
-      exportedClips.push(number);
+      exportedClips.push({ number, mediaStem });
       continue;
     }
     const motion = index > 0 && index < total - 1;
@@ -144,8 +146,8 @@ try {
 
   const issue = JSON.parse(readFileSync('src/content/leehom.json', 'utf8'));
   const issueCredits = issue.references.map(({ label, url }) => `${label}\n${url}`);
-  const clipCredits = exportedClips.flatMap(number => {
-    const source = join(privateOutput, `leehom-${number}.txt`);
+  const clipCredits = exportedClips.flatMap(({ number, mediaStem }) => {
+    const source = join(privateOutput, `${mediaStem}.txt`);
     return existsSync(source) ? [`第 ${number} 页本机成片\n${readFileSync(source, 'utf8').trim()}`] : [];
   });
   const credits = [...issueCredits, ...clipCredits].join('\n\n');
@@ -159,7 +161,7 @@ try {
   if (localClips && !exportedClips.length) throw new Error('No local edition clips were found.');
   const editionGuide = avant ? '先锋版海报与配对。\n' : '';
   const clipGuide = localClips
-    ? `与首页使用相同音画的页码：${exportedClips.join('、')}。仅供本机个人学习。相册实际长按时长以真机为准。\n`
+    ? `与首页使用相同音画的页码：${exportedClips.map(({ number }) => number).join('、')}。仅供本机个人学习。相册实际长按时长以真机为准。\n`
     : '';
   writeFileSync(join(live, 'IMPORT.txt'), editionGuide + guide + clipGuide);
   if (referenceAudio) writeFileSync(join(liveSound, 'IMPORT.txt'), guide + '本包含用户提供的参考原声，仅用于本机。\n');
