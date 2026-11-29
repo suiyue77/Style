@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
-const slugs = new Set(['agent', 'local-reference']);
+const slugs = new Set(['agent', 'references', 'local-reference']);
 const imagePattern = /^media\/[\w/-]+\.(webp|png|jpe?g)$/i;
 const videoPattern = /^media\/[\w/-]+\.mp4$/i;
 

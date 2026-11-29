@@ -9,3 +9,5 @@ GitHub Actions 在 push 和 PR 校验期刊数据与媒体文件，然后构建�
 技术参考见 [Astro 组件](https://docs.astro.build/en/basics/astro-components/) 和 [CSS Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap)。Gemini 对话评审建议限制同时活跃的视频、检查离页暂停，并关注手机实际可视区域。首版采用按需加载和用户主动播放。
 
 [网站 Passport](WEBSITE_PASSPORT.md) 记录站点入口、验收和发布责任。
+
+参考目录由 `src/reference-library.js` 定义作品信息、页序和允许发送的文件。素材文件名使用「作品 slug-页码.扩展名」。发布前上传到 Style 项目已有的私有 Blob，保持短期项目 OIDC 和所有部署的登录保护。验收需覆盖首页入口、目录来源链接、图文页翻阅、视频范围请求与匿名访问拒绝。

@@ -2,8 +2,8 @@
 import "./styles/reader.css";
 import { sitePath as asset } from "./issue-paths.js";
 
-const { issue } = Astro.props;
-const localReference = issue.slug === 'local-reference';
+const { issue, reference } = Astro.props;
+const mediaOnly = Boolean(reference) || issue.slug === 'local-reference';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -17,16 +17,25 @@ const localReference = issue.slug === 'local-reference';
   <main class="reader">
     <header class="masthead">
       <a class="wordmark" href={asset('')} aria-label="Style 首页">Style<span>.</span></a>
-      <div class="masthead-details">
-        <p>生活与科研微杂志</p>
-        <p class="edition-length">图文 · {issue.pages.length} 页</p>
-      </div>
-      <a class="reader-guide" href={asset('agent/')}>阅读索引</a>
+      {reference ? (
+        <a class="reader-guide reference-back" href={asset('references/')}>← 设计参考</a>
+      ) : (
+        <>
+          <div class="masthead-details">
+            <p>生活与科研微杂志</p>
+            <p class="edition-length">图文 · {issue.pages.length} 页</p>
+          </div>
+          <nav class="site-nav" aria-label="站点">
+            <a class="reader-guide" href={asset('references/')}>设计参考</a>
+            <a class="reader-guide" href={asset('agent/')}>阅读索引</a>
+          </nav>
+        </>
+      )}
     </header>
     <section class="issue" aria-label={issue.title}>
     <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
       {issue.pages.map((page, index) => (
-        <article class:list={['card', { reference: localReference, cover: index === 0, illustrated: index === 0 && issue.coverArtwork, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
+        <article class:list={['card', { reference: mediaOnly, cover: index === 0, illustrated: index === 0 && issue.coverArtwork, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
           {page.image && <img src={asset(page.image)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
           {page.video && <video data-src={asset(page.video)} playsinline preload="none" aria-label={page.videoLabel ?? page.title}></video>}
           {index === 0 && issue.coverArtwork &&
@@ -48,6 +57,15 @@ const localReference = issue.slug === 'local-reference';
       </div>
       <button data-step="1" type="button" aria-label="下一页">下一页 <span aria-hidden="true">→</span></button>
     </nav>
+    {reference && (
+      <footer class="reference-source">
+        <p><strong class="reference-title">{reference.title}</strong><br />{reference.author} · HTML 复刻</p>
+        <div class="reference-source-actions">
+          <button type="button" data-reference-sound aria-pressed="false">开启声音</button>
+          <a href={reference.source}>查看原帖 ↗</a>
+        </div>
+      </footer>
+    )}
     </section>
   </main>
   <script>
@@ -58,7 +76,13 @@ const localReference = issue.slug === 'local-reference';
     const previous = document.querySelector<HTMLButtonElement>('[data-step="-1"]')!;
     const next = document.querySelector<HTMLButtonElement>('[data-step="1"]')!;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const sound = document.querySelector<HTMLButtonElement>('[data-reference-sound]');
+    const videos = cards.map(card => card.querySelector('video'));
+    const playButtons = cards.map(card => card.querySelector<HTMLButtonElement>('.play'));
     let current = 0;
+    let lastSettled = 0;
+    let settling: number;
+    let audible = false;
 
     function update() {
       if (!deck.clientWidth) return;
@@ -84,7 +108,22 @@ const localReference = issue.slug === 'local-reference';
       deck.scrollTo({ left: target * deck.clientWidth, behavior: motion.matches ? 'instant' : 'smooth' });
     }
 
-    deck.addEventListener('scroll', update, { passive: true });
+    deck.addEventListener('scroll', () => {
+      update();
+      if (!sound) return;
+      window.clearTimeout(settling);
+      settling = window.setTimeout(() => {
+        if (current === lastSettled) return;
+        const prior = videos[lastSettled];
+        if (prior?.hasAttribute('src')) {
+          prior.removeAttribute('src');
+          prior.load();
+          cards[lastSettled].classList.remove('started');
+        }
+        lastSettled = current;
+        if (!motion.matches && !document.hidden) void startVideo(current);
+      }, 140);
+    }, { passive: true });
     document.addEventListener('visibilitychange', update);
     deck.addEventListener('keydown', event => {
       const targets: Record<string, number> = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: cards.length - 1 };
@@ -95,9 +134,38 @@ const localReference = issue.slug === 'local-reference';
     previous.addEventListener('click', () => go(current - 1));
     next.addEventListener('click', () => go(current + 1));
 
+    async function startVideo(index: number) {
+      const video = videos[index];
+      const button = playButtons[index];
+      if (!video || !button || !video.paused) return;
+      button.textContent = '加载中…';
+      if (sound) video.muted = !audible;
+      if (!video.hasAttribute('src')) video.src = video.dataset.src!;
+      try {
+        await video.play();
+        if (current !== index || document.hidden) video.pause();
+      } catch {
+        if (current !== index) return;
+        video.removeAttribute('src');
+        video.load();
+        cards[index].classList.remove('started');
+        button.textContent = sound ? '播放' : '重试播放';
+      }
+    }
+
+    sound?.addEventListener('click', () => {
+      audible = !audible;
+      sound.setAttribute('aria-pressed', String(audible));
+      sound.textContent = audible ? '关闭声音' : '开启声音';
+      const video = videos[current];
+      if (!video) return;
+      video.muted = !audible;
+      if (audible && !motion.matches && !video.ended) void startVideo(current);
+    });
+
     cards.forEach((card, index) => {
-      const video = card.querySelector('video');
-      const button = card.querySelector<HTMLButtonElement>('.play');
+      const video = videos[index];
+      const button = playButtons[index];
       if (!video || !button) return;
       video.addEventListener('playing', () => {
         card.classList.add('started');
@@ -105,20 +173,10 @@ const localReference = issue.slug === 'local-reference';
       });
       video.addEventListener('pause', () => { button.textContent = '播放'; });
       video.addEventListener('ended', () => { button.textContent = '重播'; });
-      button.addEventListener('click', async () => {
-        if (!video.paused) { video.pause(); return; }
-        button.textContent = '加载中…';
-        if (!video.src) video.src = video.dataset.src!;
-        try {
-          await video.play();
-          if (current !== index || document.hidden) video.pause();
-        }
-        catch {
-          video.removeAttribute('src');
-          video.load();
-          card.classList.remove('started');
-          button.textContent = '重试播放';
-        }
+      if (sound) video.muted = true;
+      button.addEventListener('click', () => {
+        if (video.paused) void startVideo(index);
+        else video.pause();
       });
     });
     update();
