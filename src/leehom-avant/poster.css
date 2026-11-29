@@ -76,6 +76,8 @@
   object-position: var(--subject);
 }
 
+.avant-poster .avant-photo img { z-index: 0; }
+
 .avant-poster .avant-photo .poster-clip {
   visibility: hidden;
   opacity: 0;
@@ -90,7 +92,15 @@
   clip-path: var(--cut);
   pointer-events: none;
 }
-.avant-poster .avant-contact img { min-width: 0; width: 0; flex: 1 1 0; object-fit: cover; }
+.avant-poster .avant-contact img {
+  position: static;
+  z-index: auto;
+  min-width: 0;
+  width: 0;
+  height: 100%;
+  flex: 1 1 0;
+  object-fit: cover;
+}
 .avant-poster .avant-contact img:nth-child(even) { filter: grayscale(1); }
 
 .avant-poster .avant-reading {
@@ -214,6 +224,7 @@
 .avant-poster[data-page="5"] .avant-photo { inset: 29% 0 0 5%; }
 .avant-poster .avant-sleeve {
   position: absolute;
+  z-index: 2;
   inset: 2% auto auto 1%;
   width: 56%;
   height: 32%;
@@ -227,6 +238,7 @@
 }
 .avant-poster .avant-record {
   position: absolute;
+  z-index: 2;
   top: 6%;
   right: -1%;
   width: 42%;
@@ -261,6 +273,18 @@
   margin-inline-end: 7%;
   border-block-end: 1.1cqw solid #c6a64b;
 }
+.avant-poster[data-page="7"] .avant-art::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    radial-gradient(circle at 13% 19%, #f8d846 0 2.9cqw, transparent 3cqw),
+    radial-gradient(circle at 84% 15%, #3555c7 0 1.9cqw, transparent 2cqw),
+    radial-gradient(circle at 78% 77%, #ed733f 0 2.1cqw, transparent 2.2cqw),
+    radial-gradient(circle at 93% 82%, #61a95d 0 3.1cqw, transparent 3.2cqw);
+  pointer-events: none;
+}
 .avant-poster[data-page="7"] .avant-photo :is(img, video) { filter: saturate(.65); }
 .avant-poster[data-page="7"] .avant-reading { margin-inline-start: 7%; }
 
@@ -273,9 +297,14 @@
 }
 .avant-poster[data-page="8"] .avant-art {
   margin: 4cqw 0 4cqw 2cqw;
-  box-shadow: -2cqw 1.3cqw var(--signal);
+  box-shadow: -2cqw 1.3cqw var(--signal), -3.2cqw 2.2cqw #cda864;
   transform: rotate(-1deg);
 }
+.avant-poster[data-page="8"] .avant-photo,
+.avant-poster[data-page="8"] .avant-photo .poster-clip {
+  background: linear-gradient(90deg, #3f3056 0 11%, #292234 11% 100%);
+}
+.avant-poster[data-page="8"] .avant-photo :is(img, video) { object-fit: contain; }
 .avant-poster[data-page="8"] .avant-reading { width: 86%; margin-inline-start: auto; }
 .avant-poster[data-page="8"] .avant-lead { max-width: 82%; }
 
@@ -376,6 +405,7 @@
   object-fit: cover;
   object-position: center top;
 }
+.avant-poster[data-page="14"] .avant-photo img { object-position: 50% 78%; }
 .avant-poster[data-page="14"] .avant-notes li { border-block-start: 1px solid currentColor; padding-block-start: 1cqw; }
 
 .card.music-poster.avant-poster[data-page="15"] {
