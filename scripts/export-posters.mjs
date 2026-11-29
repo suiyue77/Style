@@ -153,6 +153,9 @@ try {
     writeFileSync(join(directory, 'CREDITS.txt'), `王力宏声音档案\n\n${credits}\n`);
   }
   const guide = '每页是一组同名 JPG 和 MOV。解压后在 Mac「照片」中成对导入。网页下载 ZIP 不会直接写入 iPhone 相册。\n';
+  if (avant && localClips && exportedClips.length !== total - 2) {
+    throw new Error(`Avant edition requires ${total - 2} local clips; found ${exportedClips.length}.`);
+  }
   if (localClips && !exportedClips.length) throw new Error('No local edition clips were found.');
   const editionGuide = avant ? '先锋版海报与配对。\n' : '';
   const clipGuide = localClips
