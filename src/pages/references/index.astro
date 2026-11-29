@@ -1,0 +1,42 @@
+---
+import { references, referenceMediaPath } from '../../reference-library.js';
+import { sitePath } from '../../issue-paths.js';
+import '../../styles/reader.css';
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>设计参考 · Style</title>
+</head>
+<body>
+  <main class="catalog reference-catalog">
+    <a class="wordmark" href={sitePath()} aria-label="Style 首页">Style<span>.</span></a>
+    <h1>设计参考</h1>
+    <p>收藏喜欢的作品，在站内翻阅复刻，记录可以借鉴的设计。</p>
+    <ul class="catalog-list">
+      {references.map(reference => {
+        const href = sitePath(`references/${reference.slug}/`);
+        const cover = import.meta.env.DEV ? 'private-reference/01.webp' : referenceMediaPath(reference, '01.webp');
+        return (
+          <li class="reference-entry">
+            <div class="reference-cover">
+              <img src={sitePath(cover)} alt="" width="176" height="220" />
+            </div>
+            <div>
+              <h2>{reference.title}</h2>
+              <p>{reference.author} · {reference.pageCount} 页 · {reference.videoPages.length} 段短片</p>
+              <p class="reference-takeaway">{reference.takeaway}</p>
+              <div class="reference-actions">
+                <a class="reference-primary" href={href}>打开站内复刻<span aria-hidden="true"> →</span></a>
+                <a href={reference.source}>抖音原帖</a>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </main>
+</body>
+</html>

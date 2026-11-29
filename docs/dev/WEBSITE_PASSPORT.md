@@ -9,6 +9,6 @@
 | 设计 | [阅读器设计](../design/README.md) · `src/Reader.astro` 与 `src/styles/reader.css`。 |
 | 阅读索引 | `/agent/`、`/agent/site.json`、`/llms.txt` 从同一份期刊数据生成。 |
 | 工程与发布 | [Dev](README.md) · `npm ci && npm run build`。GitHub Actions 构建，Vercel 预览与生产独立验收。 |
-| 媒体边界 | 发布版仅纳入有权发布的素材。本机参考不进入 Git、生产产物或阅读索引。 |
+| 媒体边界 | 期刊发布素材按既有约定管理。设计参考原素材存放于 Style 项目私有 Blob，通过同站 API 读取并受 All Deployments 登录保护。公开 Git、静态构建与期刊阅读索引只包含代码或必要的引用信息。 |
 | 界面检查 | 1440 × 900 桌面与 440 × 956 DPR 3 触屏模拟。检查封面可读、动作层级、翻页进度、显示比例、键盘与 44 px 控件、减弱动效、短片起播与离页暂停。 |
 | 访问检查 | 匿名请求验证 HTML、索引和媒体均经 Vercel 登录保护。用获准账号验证实际生产内容。 |

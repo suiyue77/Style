@@ -1,0 +1,10 @@
+---
+import Reader from '../../Reader.astro';
+import { references, referenceIssue } from '../../reference-library.js';
+
+export function getStaticPaths() {
+  return references.map(reference => ({ params: { reference: reference.slug }, props: { reference } }));
+}
+const { reference } = Astro.props;
+---
+<Reader issue={referenceIssue(reference, import.meta.env.DEV)} reference={reference} />
