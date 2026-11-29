@@ -5,10 +5,9 @@ import './poster.css';
 const { page, index, total } = Astro.props;
 const number = index + 1;
 const Heading = index === 0 ? 'h1' : 'h2';
-const layout = number === 1 ? 'cover' : number === 5 ? 'sources' : number === 14 ? 'stage' : 'essay';
 ---
 <article class:list={['card', 'music-poster', 'avant-poster', { 'live-poster': index > 0 && number < total }]}
-  data-page={number} data-composition={layout} aria-label={`第 ${number} 页`}>
+  data-page={number} aria-label={`第 ${number} 页`}>
   <header class="avant-heading">
     <p class="avant-kicker">{page.label}</p>
     <Heading class="avant-title">{page.title}</Heading>
@@ -29,7 +28,7 @@ const layout = number === 1 ? 'cover' : number === 5 ? 'sources' : number === 14
 
   <div class="avant-reading">
     <p>{page.text}</p>
-    {page.notes?.length && ![2, 3, 15].includes(number) && <ul class="avant-notes">
+    {page.notes?.length && <ul class="avant-notes">
       {page.notes.map(([name, detail]: [string, string]) => <li><strong>{name}</strong><span>{detail}</span></li>)}
     </ul>}
   </div>
