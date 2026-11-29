@@ -31,3 +31,7 @@
 维护导出包时，在 macOS 准备 Chrome、Playwright、FFmpeg 和 Swift，启动本机预览后运行 `node scripts/export-posters.mjs <王力宏预览地址>`。脚本生成 `public/exports/` 的两个 ZIP，并用系统 PhotoKit 逐页验证。Playwright 装在项目之外时，用 `STYLE_PLAYWRIGHT` 指向其模块路径。
 
 仅供本机使用的带声版可在命令末尾附上参考视频目录。脚本从编号为 `02.mp4` 至 `15.mp4` 的参考文件提取原声，将音频及带声 ZIP 写进 Git 忽略的 `.local-reference/`。用 `STYLE_PRIVATE_AUDIO=1 npm run dev -- --host 127.0.0.1` 预览参考原声和带声下载，正式构建只包含无参考原声的下载选项。
+
+复验时可用 `STYLE_EXPORT_DIR=.local-reference/baseline` 将无声基线 ZIP 写到本机目录，保留网页当前的下载包。
+
+本机第 14 页成片可用同一个 MP4 生成 Live Photo。用 FFmpeg 从成片的第 1 秒导出关键帧，再将关键帧和 MP4 传给 `scripts/make-live-photo.swift` 编译出的工具。样片包的两个文件名为 `leehom-live-photo-sample.zip` 和 `leehom-png-sample.zip`，均放在 `.local-reference/`。开启本机有声预览后，可在专题的导出窗口下载两包。第 14 页样片、母片及含样片的导出仅存本机。

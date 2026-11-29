@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.STYLE_PLAYWRIGHT ?? 'playwright');
 const url = process.argv[2] ?? 'http://127.0.0.1:47833/leehom/';
 const referenceAudio = process.argv[3] && resolve(process.argv[3]);
-const publicOutput = resolve('public/exports');
+const baselineOutput = resolve(process.env.STYLE_EXPORT_DIR ?? 'public/exports');
 const privateOutput = resolve('.local-reference');
 const work = mkdtempSync(join(tmpdir(), 'style-export-'));
 const run = (command, args, cwd = work) => execFileSync(command, args, { cwd, stdio: 'inherit', timeout: 90_000 });
@@ -128,8 +128,8 @@ try {
   writeFileSync(join(live, 'IMPORT.txt'), guide);
   if (referenceAudio) writeFileSync(join(liveSound, 'IMPORT.txt'), guide + '本包含用户提供的参考原声，仅用于本机。\n');
   const archives = [
-    [png, 'leehom-png.zip', publicOutput],
-    [live, 'leehom-live-photo.zip', publicOutput],
+    [png, 'leehom-png.zip', baselineOutput],
+    [live, 'leehom-live-photo.zip', baselineOutput],
     ...(referenceAudio ? [[liveSound, 'leehom-live-photo-with-audio.zip', privateOutput]] : [])
   ];
   for (const [source, name, output] of archives) {

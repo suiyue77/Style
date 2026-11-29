@@ -14,6 +14,8 @@ export function mountScreening(root: HTMLElement) {
   let current = 0;
   let inView = false;
   let muted = true;
+  let sampleMuted = false;
+  const isSample = () => slides[current].hasAttribute('data-sound-sample');
   let manualPlay = false;
   let player: HTMLVideoElement | null = null;
   let switching: ReturnType<typeof setTimeout> | undefined;
@@ -24,7 +26,7 @@ export function mountScreening(root: HTMLElement) {
     const toggle = slide.querySelector<HTMLButtonElement>('[data-toggle-play]');
     if (!toggle) return;
     const playing = player !== null && !player.paused;
-    toggle.setAttribute('aria-label', playing ? '暂停画面' : '播放画面');
+    toggle.setAttribute('aria-label', playing ? '暂停画面' : isSample() ? '播放有声样片' : '播放画面');
     toggle.toggleAttribute('data-playing', playing);
   }
 
@@ -33,6 +35,10 @@ export function mountScreening(root: HTMLElement) {
     const target = inView && !document.hidden && !live?.open ? candidate : null;
     if (target !== player) {
       if (player) {
+        if (player.closest('[data-sound-sample]')) {
+          userPaused.add(player);
+          sampleMuted = false;
+        }
         player.pause();
         player.classList.remove('visible');
         player.removeAttribute('src');
@@ -41,14 +47,20 @@ export function mountScreening(root: HTMLElement) {
       player = target;
     }
     if (player) {
-      player.muted = muted;
-      if (!userPaused.has(player) && (!reduced.matches || manualPlay)) {
+      player.muted = isSample() ? sampleMuted : muted;
+      if (!userPaused.has(player) && (isSample() ? manualPlay : !reduced.matches || manualPlay)) {
         if (!player.hasAttribute('src')) player.src = player.dataset.posterSrc!;
         const active = player;
         void active.play().catch(() => { if (player === active) renderPlayback(); });
       } else {
         player.pause();
       }
+    }
+    if (sound) {
+      const silent = isSample() ? !player || player.paused || sampleMuted : muted;
+      sound.textContent = silent ? '静音' : '有声';
+      sound.setAttribute('aria-label', silent ? '开启声音' : '关闭声音');
+      sound.setAttribute('aria-pressed', String(!silent));
     }
     renderPlayback();
   }
@@ -90,7 +102,16 @@ export function mountScreening(root: HTMLElement) {
       renderPlayback();
     });
     video.addEventListener('pause', () => { if (current === index) renderPlayback(); });
-    video.addEventListener('ended', () => { if (current === index) renderPlayback(); });
+    if (slide.hasAttribute('data-sound-sample')) video.loop = false;
+    video.addEventListener('ended', () => {
+      if (player !== video) return;
+      if (isSample()) {
+        userPaused.add(video);
+        syncPlayback();
+      } else {
+        renderPlayback();
+      }
+    });
     video.addEventListener('error', () => {
       if (player === video && video.hasAttribute('src')) error.hidden = false;
     });
@@ -149,11 +170,17 @@ export function mountScreening(root: HTMLElement) {
   back.addEventListener('click', () => go(current - 1));
   next.addEventListener('click', () => go(current + 1));
   sound?.addEventListener('click', () => {
-    muted = !muted;
-    sound.textContent = muted ? '静音' : '有声';
-    sound.setAttribute('aria-label', muted ? '开启声音' : '关闭声音');
-    sound.setAttribute('aria-pressed', String(!muted));
-    if (player) player.muted = muted;
+    if (isSample() && player) {
+      if (!manualPlay || player.paused) {
+        sampleMuted = false;
+        slides[current].querySelector<HTMLButtonElement>('[data-toggle-play]')?.click();
+        return;
+      }
+      sampleMuted = !sampleMuted;
+    } else {
+      muted = !muted;
+    }
+    syncPlayback();
   });
   root.addEventListener('keydown', event => {
     const offsets: Record<string, number> = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 };
@@ -163,7 +190,10 @@ export function mountScreening(root: HTMLElement) {
   });
   deck.addEventListener('scroll', () => {
     clearTimeout(switching);
-    if (deck.clientWidth && Math.abs(deck.scrollLeft / deck.clientWidth - current) > 0.25) player?.pause();
+    if (deck.clientWidth && Math.abs(deck.scrollLeft / deck.clientWidth - current) > 0.25) {
+      if (player && isSample()) userPaused.add(player);
+      player?.pause();
+    }
     switching = setTimeout(selectNearest, 120);
   }, { passive: true });
   deck.addEventListener('scrollend', () => {

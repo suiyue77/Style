@@ -15,7 +15,7 @@ export default defineConfig({
           const privateAudio = process.env.STYLE_PRIVATE_AUDIO === '1'
             && ['localhost', '127.0.0.1'].includes(server.config.server.host);
           const extra = privateAudio && request.url?.match(
-            /^\/private-reference\/(sound\/(?:0[2-9]|1[0-5])\.m4a|leehom-(?:0[2-9]|1[0-5])\.mp4|leehom-live-photo-with-audio\.zip)$/
+            /^\/private-reference\/(sound\/(?:0[2-9]|1[0-5])\.m4a|leehom-(?:0[2-9]|1[0-5])\.mp4|leehom-live-photo-(?:with-audio|sample)\.zip|leehom-png-sample\.zip)$/
           );
           const path = match?.[1] ?? extra?.[1];
           if (!path) return next();

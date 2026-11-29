@@ -9,6 +9,9 @@ const { issue } = Astro.props;
 const isMusicIssue = issue.slug === 'leehom';
 const localAudio = isMusicIssue && import.meta.env.DEV && process.env.STYLE_PRIVATE_AUDIO === '1'
   && existsSync('.local-reference/leehom-live-photo-with-audio.zip');
+const localSample = isMusicIssue && import.meta.env.DEV && process.env.STYLE_PRIVATE_AUDIO === '1'
+  && existsSync('.local-reference/leehom-live-photo-sample.zip')
+  && existsSync('.local-reference/leehom-png-sample.zip');
 const exportsAvailable = isMusicIssue && existsSync('public/exports/leehom-live-photo.zip')
   && existsSync('public/exports/leehom-png.zip');
 const localReference = issue.slug === 'local-reference';
@@ -29,7 +32,7 @@ const localReference = issue.slug === 'local-reference';
         <p>生活与科研微杂志</p>
         <p class="edition-length">图文 · {issue.pages.length} 页</p>
       </div>
-      {(exportsAvailable || localAudio) && <button type="button" class="poster-export-open" data-open-export>导出 16 页</button>}
+      {(exportsAvailable || localAudio || localSample) && <button type="button" class="poster-export-open" data-open-export>导出 16 页</button>}
       <a class="reader-guide" href={asset('agent/')}>阅读索引</a>
     </header>
     <section class="issue" aria-label={issue.title}>
@@ -86,19 +89,21 @@ const localReference = issue.slug === 'local-reference';
     </details>}
     </section>
   </main>
-  {(exportsAvailable || localAudio) && <dialog class="poster-export" aria-labelledby="poster-export-title">
+  {(exportsAvailable || localAudio || localSample) && <dialog class="poster-export" aria-labelledby="poster-export-title">
     <div class="poster-player-bar">
       <h2 id="poster-export-title">导出 16 页</h2>
       <form method="dialog"><button aria-label="关闭导出">关闭 ×</button></form>
     </div>
     <label for="poster-format">下载格式</label>
     <select id="poster-format">
+      {localSample && <option value={asset('private-reference/leehom-live-photo-sample.zip')}>Live Photo · 第 14 页有声 · 本机</option>}
       {localAudio && <option value={asset('private-reference/leehom-live-photo-with-audio.zip')}>Live Photo · 参考原声 · 本机</option>}
       {exportsAvailable && <option value={asset('exports/leehom-live-photo.zip')}>Live Photo · 仅画面 · JPG + MOV</option>}
+      {localSample && <option value={asset('private-reference/leehom-png-sample.zip')}>PNG · 含第 14 页样片关键帧 · 本机</option>}
       {exportsAvailable && <option value={asset('exports/leehom-png.zip')}>PNG · 静态海报</option>}
     </select>
-    <p>Live Photo 下载为 ZIP。解压后，在 Mac「照片」中成对导入同名 JPG 和 MOV。《火力全开》官摄目前仅供网页播放，整期下载暂未包含王力宏原曲。</p>
-    <a class="poster-export-download" href={asset(localAudio ? 'private-reference/leehom-live-photo-with-audio.zip' : 'exports/leehom-live-photo.zip')} download>下载 16 页</a>
+    <p>Live Photo 下载为 ZIP。解压后，在 Mac「照片」中成对导入同名 JPG 和 MOV。{localSample ? "本机样片包仅第 14 页有声，供个人学习。" : "《火力全开》官摄目前仅供网页播放，整期下载暂未包含王力宏原曲。"}</p>
+    <a class="poster-export-download" href={asset(localSample ? 'private-reference/leehom-live-photo-sample.zip' : localAudio ? 'private-reference/leehom-live-photo-with-audio.zip' : 'exports/leehom-live-photo.zip')} download>下载 16 页</a>
   </dialog>}
   <script>
     const deck = document.querySelector<HTMLElement>('.deck')!;
