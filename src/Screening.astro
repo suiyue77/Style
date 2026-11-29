@@ -26,7 +26,7 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
       {issue.pages.map((page, index) => {
         const still = music ? (page.picture ?? page.photos?.[0]) : (page.image ?? (index === 0 ? issue.coverArtwork : undefined));
         const video = music ? page.clip : page.video;
-        const soundSample = index === sampleIndex && video === 'private-reference/leehom-14.mp4';
+        const soundSample = music && typeof video === 'string' && video.startsWith('private-reference/leehom-');
         return (
         <section class:list={['screen-slide', { 'screen-music': music }]} aria-label={`第 ${index + 1} 页 · ${page.title}`} data-sound-sample={soundSample || undefined}>
           {still && <img class="screen-backdrop" src={sitePath(still)} alt="" aria-hidden="true" loading={index ? 'lazy' : 'eager'} />}

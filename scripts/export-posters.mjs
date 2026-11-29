@@ -10,6 +10,9 @@ const url = process.argv[2] ?? 'http://127.0.0.1:47833/leehom/';
 const referenceAudio = process.argv[3] && resolve(process.argv[3]);
 const baselineOutput = resolve(process.env.STYLE_EXPORT_DIR ?? 'public/exports');
 const privateOutput = resolve('.local-reference');
+const localClips = process.env.STYLE_EXPORT_LOCAL_CLIPS === '1';
+if (localClips && referenceAudio) throw new Error('Use local clips or reference audio in separate runs.');
+const exportedClips = [];
 const work = mkdtempSync(join(tmpdir(), 'style-export-'));
 const run = (command, args, cwd = work) => execFileSync(command, args, { cwd, stdio: 'inherit', timeout: 90_000 });
 const ffmpeg = args => run('ffmpeg', ['-nostdin', '-y', '-v', 'error', ...args]);
@@ -41,6 +44,17 @@ try {
   for (let index = 0; index < total; index++) {
     const number = String(index + 1).padStart(2, '0');
     const name = `leehom-${number}`;
+    const still = join(png, `${name}.png`);
+    const prefix = join(live, name);
+    const clip = join(privateOutput, `${name}.mp4`);
+    if (localClips && index > 0 && index < total - 1 && existsSync(clip)) {
+      ffmpeg(['-i', clip, '-map', '0:a:0', '-f', 'null', '-']);
+      ffmpeg(['-ss', '1', '-i', clip, '-frames:v', '1', still]);
+      run(pair, [still, clip, prefix]);
+      run(pair, ['--verify', prefix]);
+      exportedClips.push(number);
+      continue;
+    }
     const card = cards.nth(index);
     await card.evaluate(async node => {
       const deck = node.parentElement;
@@ -60,7 +74,6 @@ try {
       const clip = node.querySelector('video');
       if (clip) clip.style.visibility = 'hidden';
     });
-    const still = join(png, `${name}.png`);
     await page.screenshot({ path: still });
     const motion = index > 0 && index < total - 1;
     let input;
@@ -97,7 +110,6 @@ try {
     }
     const movie = join(work, 'poster.mp4');
     ffmpeg([...input, '-t', '3', '-vf', 'fps=24', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', movie]);
-    const prefix = join(live, name);
     run(pair, [still, movie, prefix]);
     run(pair, ['--verify', prefix]);
 
@@ -120,16 +132,25 @@ try {
   }
 
   const issue = JSON.parse(readFileSync('src/content/leehom.json', 'utf8'));
-  const credits = issue.references.map(({ label, url }) => `${label}\n${url}`).join('\n\n');
+  const issueCredits = issue.references.map(({ label, url }) => `${label}\n${url}`);
+  const clipCredits = exportedClips.flatMap(number => {
+    const source = join(privateOutput, `leehom-${number}.txt`);
+    return existsSync(source) ? [`第 ${number} 页本机成片\n${readFileSync(source, 'utf8').trim()}`] : [];
+  });
+  const credits = [...issueCredits, ...clipCredits].join('\n\n');
   for (const directory of [png, live, ...(referenceAudio ? [liveSound] : [])]) {
     writeFileSync(join(directory, 'CREDITS.txt'), `王力宏声音档案\n\n${credits}\n`);
   }
   const guide = '每页是一组同名 JPG 和 MOV。解压后在 Mac「照片」中成对导入。网页下载 ZIP 不会直接写入 iPhone 相册。\n';
-  writeFileSync(join(live, 'IMPORT.txt'), guide);
+  if (localClips && !exportedClips.length) throw new Error('No local edition clips were found.');
+  const clipGuide = localClips
+    ? `与首页使用相同音画的页码：${exportedClips.join('、')}。仅供本机个人学习。相册实际长按时长以真机为准。\n`
+    : '';
+  writeFileSync(join(live, 'IMPORT.txt'), guide + clipGuide);
   if (referenceAudio) writeFileSync(join(liveSound, 'IMPORT.txt'), guide + '本包含用户提供的参考原声，仅用于本机。\n');
   const archives = [
-    [png, 'leehom-png.zip', baselineOutput],
-    [live, 'leehom-live-photo.zip', baselineOutput],
+    [png, localClips ? 'leehom-png-sample.zip' : 'leehom-png.zip', localClips ? privateOutput : baselineOutput],
+    [live, localClips ? 'leehom-live-photo-sample.zip' : 'leehom-live-photo.zip', localClips ? privateOutput : baselineOutput],
     ...(referenceAudio ? [[liveSound, 'leehom-live-photo-with-audio.zip', privateOutput]] : [])
   ];
   for (const [source, name, output] of archives) {

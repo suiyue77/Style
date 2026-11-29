@@ -34,4 +34,4 @@
 
 复验时可用 `STYLE_EXPORT_DIR=.local-reference/baseline` 将无声基线 ZIP 写到本机目录，保留网页当前的下载包。
 
-本机第 14 页成片可用同一个 MP4 生成 Live Photo。用 FFmpeg 从成片的第 1 秒导出关键帧，再将关键帧和 MP4 传给 `scripts/make-live-photo.swift` 编译出的工具。样片包的两个文件名为 `leehom-live-photo-sample.zip` 和 `leehom-png-sample.zip`，均放在 `.local-reference/`。开启本机有声预览后，可在专题的导出窗口下载两包。第 14 页样片、母片及含样片的导出仅存本机。
+本机成片按页编号放在 `.local-reference/leehom-02.mp4` 至 `.local-reference/leehom-15.mp4`。在原导出命令前设置 `STYLE_EXPORT_LOCAL_CLIPS=1`，脚本会用首页同一成片生成配对，保留整段声音和画面，并从第 1 秒取关键帧。可在同名 `.txt` 文件记录来源与时间码，导出包会附上这些说明。成片与 `leehom-live-photo-sample.zip`、`leehom-png-sample.zip` 均留在本机。开启本机有声预览后，可从专题导出窗口下载。

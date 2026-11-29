@@ -96,13 +96,13 @@ const localReference = issue.slug === 'local-reference';
     </div>
     <label for="poster-format">下载格式</label>
     <select id="poster-format">
-      {localSample && <option value={asset('private-reference/leehom-live-photo-sample.zip')}>Live Photo · 第 14 页有声 · 本机</option>}
+      {localSample && <option value={asset('private-reference/leehom-live-photo-sample.zip')}>Live Photo · 含有声片段 · 本机</option>}
       {localAudio && <option value={asset('private-reference/leehom-live-photo-with-audio.zip')}>Live Photo · 参考原声 · 本机</option>}
       {exportsAvailable && <option value={asset('exports/leehom-live-photo.zip')}>Live Photo · 仅画面 · JPG + MOV</option>}
-      {localSample && <option value={asset('private-reference/leehom-png-sample.zip')}>PNG · 含第 14 页样片关键帧 · 本机</option>}
+      {localSample && <option value={asset('private-reference/leehom-png-sample.zip')}>PNG · 含本机片段关键帧</option>}
       {exportsAvailable && <option value={asset('exports/leehom-png.zip')}>PNG · 静态海报</option>}
     </select>
-    <p>Live Photo 下载为 ZIP。解压后，在 Mac「照片」中成对导入同名 JPG 和 MOV。{localSample ? "本机样片包仅第 14 页有声，供个人学习。" : "《火力全开》官摄目前仅供网页播放，整期下载暂未包含王力宏原曲。"}</p>
+    <p>Live Photo 下载为 ZIP。解压后，在 Mac「照片」中成对导入同名 JPG 和 MOV。{localSample ? "本机包内附有声页码，供个人学习。" : "《火力全开》官摄目前仅供网页播放，整期下载暂未包含王力宏原曲。"}</p>
     <a class="poster-export-download" href={asset(localSample ? 'private-reference/leehom-live-photo-sample.zip' : localAudio ? 'private-reference/leehom-live-photo-with-audio.zip' : 'exports/leehom-live-photo.zip')} download>下载 16 页</a>
   </dialog>}
   <script>
