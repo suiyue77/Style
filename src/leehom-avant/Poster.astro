@@ -8,6 +8,7 @@ const Heading = index === 0 ? 'h1' : 'h2';
 ---
 <article class:list={['card', 'music-poster', 'avant-poster', { 'live-poster': index > 0 && number < total }]}
   data-page={number} aria-label={`第 ${number} 页`}>
+  {number === 14 && page.picture && <img class="avant-stage-echo" src={asset(page.picture)} alt="" loading="lazy" />}
   <header class="avant-heading">
     <p class="avant-kicker">{page.label}</p>
     <Heading class="avant-title">{page.title}</Heading>
@@ -23,7 +24,10 @@ const Heading = index === 0 ? 'h1' : 'h2';
     {page.photos?.length && <div class="avant-contact">
       {page.photos.map((file: string) => <img src={asset(file)} alt="王力宏" loading="lazy" />)}
     </div>}
-    {number === 5 && <div class="avant-record" aria-hidden="true"></div>}
+    {number === 5 && <>
+      {page.picture && <img class="avant-sleeve" src={asset(page.picture)} alt="" loading="lazy" />}
+      <div class="avant-record" aria-hidden="true"></div>
+    </>}
   </div>
 
   <div class="avant-reading">
