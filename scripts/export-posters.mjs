@@ -34,7 +34,7 @@ try {
   await page.addStyleTag({ content: `
     html, body { overflow: hidden !important; }
     .music-issue { width: 540px !important; }
-    .music-issue > .masthead, .pagination, .poster-audio, .issue-sources, .poster-export, .poster-local-sound { display: none !important; }
+    .music-issue > .masthead, .pagination, .poster-audio, .issue-sources, .poster-export, .poster-local-sound, astro-dev-toolbar { display: none !important; }
     .poster-clip { transition: none !important; }
     .music-issue .deck { scroll-snap-type: none; }
   ` });

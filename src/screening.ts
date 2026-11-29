@@ -57,6 +57,7 @@ export function mountScreening(root: HTMLElement) {
     const candidate = slides[current]?.querySelector<HTMLVideoElement>('video') ?? null;
     const target = inView && !document.hidden && !live?.open ? candidate : null;
     if (target !== player) {
+      if (!target) manualPlay = false;
       if (player) {
         if (player.closest('[data-sound-sample]')) {
           userPaused.delete(player);

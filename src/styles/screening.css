@@ -80,23 +80,14 @@
 .screening .screen-music { justify-items:center; }
 .screening .screen-music > .music-poster {
   position:relative;
-  display:block;
   container-type:inline-size;
   width:var(--screen-size);
   max-width:100%;
   min-width:0;
   height:auto;
   aspect-ratio:3 / 4;
-  padding:0;
   overflow:hidden;
 }
-.screen-music .poster-photo :is(img,video) {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-}
-.screen-music .poster-strip img { flex:1 1 0; min-width:0; width:100%; object-fit:cover; }
 .screen-media-controls { display:flex; align-items:center; gap:clamp(.35rem, 2vw, .75rem); }
 .screen-error { position:absolute; bottom:0; left:50%; translate:-50%; z-index:2; background:#111113ed; padding:.25rem .6rem; }
 .screen-arrows {
