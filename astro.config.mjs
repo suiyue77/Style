@@ -1,6 +1,9 @@
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { defineConfig } from 'astro/config';
+import { leehomTimedPosterPages } from './src/leehom-media-files.js';
+
+const avantMedia = new RegExp(`^/private-reference/(leehom-avant-(?:03|${leehomTimedPosterPages.join('|')})\\.mp4)$`);
 
 export default defineConfig({
   base: process.env.STYLE_BASE ?? '/',
@@ -14,9 +17,9 @@ export default defineConfig({
           const match = request.url?.match(/^\/private-reference\/((?:0[1-9]|1[0-6])\.(webp|mp4))$/);
           const privateAudio = process.env.STYLE_PRIVATE_AUDIO === '1'
             && ['localhost', '127.0.0.1'].includes(server.config.server.host);
-          const extra = privateAudio && request.url?.match(
+          const extra = privateAudio && (request.url?.match(avantMedia) ?? request.url?.match(
             /^\/private-reference\/(sound\/(?:0[2-9]|1[0-5])\.m4a|leehom-(?:0[2-9]|1[0-5])\.mp4|leehom-live-photo-(?:with-audio|sample)\.zip|leehom-png-sample\.zip|leehom-avant-(?:live-photo|png)(?:-sample)?\.zip)$/
-          );
+          ));
           const localExport = privateAudio && request.url?.match(
             /^\/exports\/(leehom-(?:live-photo|png)\.zip)$/
           );

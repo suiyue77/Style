@@ -5,10 +5,34 @@ import './poster.css';
 const { page, index, total } = Astro.props;
 const number = index + 1;
 const Heading = index === 0 ? 'h1' : 'h2';
-const layout = number === 1 ? 'cover' : number === 5 ? 'sources' : number === 14 ? 'stage' : 'essay';
+const reel = number === 3;
+const reelTracks = [
+  ['1998', '公转自转'],
+  ['2001', '唯一'],
+  ['2004', '心中的日月'],
+  ['2005', '盖世英雄'],
+  ['2011', '火力全开'],
+];
+// Use the reference beat for layout cues and the actual sound edit for track labels.
+const cues: Record<number, number[]> = {
+  2: [0.042, 0.275, 0.75],
+  4: [0.134, 0.269, 0.436],
+  5: [0.167, 0.603, 0.778],
+  6: [0.052, 0.205, 0.667],
+  8: [0.045, 0.134, 0.222],
+  9: [0.017, 0.039, 0.075],
+  11: [0.031, 0.547],
+  12: [0.034, 0.482],
+  13: [0.05],
+  14: [0.035, 0.334, 0.695],
+  15: [0.2225, 0.5376, 0.7579],
+};
+const timings = cues[number];
+const reelClip = reel && page.clip?.endsWith('/leehom-avant-03.mp4') ? page.clip : undefined;
 ---
 <article class:list={['card', 'music-poster', 'avant-poster', { 'live-poster': index > 0 && number < total }]}
-  data-page={number} data-composition={layout} aria-label={`第 ${number} 页`}>
+  data-page={number} data-avant-cues={timings?.join(",")} aria-label={`第 ${number} 页`}>
+  {number === 14 && page.picture && <img class="avant-stage-echo" src={asset(page.picture)} alt="" loading="lazy" />}
   <header class="avant-heading">
     <p class="avant-kicker">{page.label}</p>
     <Heading class="avant-title">{page.title}</Heading>
@@ -17,19 +41,35 @@ const layout = number === 1 ? 'cover' : number === 5 ? 'sources' : number === 14
   </header>
 
   <div class="avant-art">
-    {(page.picture || page.clip) && <figure class="avant-photo">
-      {page.picture && <img src={asset(page.picture)} alt={page.pictureAlt ?? '王力宏'} loading={index ? 'lazy' : 'eager'} />}
-      {page.clip && <video class="poster-clip" data-poster-src={asset(page.clip)} data-seconds={page.motionSeconds} loop muted playsinline preload="none" aria-hidden="true"></video>}
-    </figure>}
-    {page.photos?.length && <div class="avant-contact">
-      {page.photos.map((file: string) => <img src={asset(file)} alt="王力宏" loading="lazy" />)}
-    </div>}
-    {number === 5 && <div class="avant-record" aria-hidden="true"></div>}
+    {reel ? <div class="avant-reel">
+      <div class="avant-reel-strip" role="group" aria-label={`五首曲目：${reelTracks.map(([, track]) => track).join('、')}`}>
+        {reelTracks.map(([year, track], column) => (
+          <div class="avant-reel-entry" data-cue={column + 1} data-active={column === 0 ? "" : undefined} data-caption={column === 0 ? "" : undefined}>
+            <img src={asset(page.photos[column])} alt="" loading="lazy" />
+            <p class="avant-reel-label"><b>{year}</b><span>{track}</span></p>
+          </div>
+        ))}
+      </div>
+      {reelClip && <video class="poster-clip" data-poster-src={asset(reelClip)} data-seconds="30" loop muted playsinline preload="none" aria-hidden="true"></video>}
+    </div> : <>
+      {(page.picture || page.clip) && <figure class="avant-photo">
+        {page.picture && <img src={asset(page.picture)} alt={page.pictureAlt ?? '王力宏'} loading={index ? 'lazy' : 'eager'} />}
+        {page.clip && !page.fullPoster && <video class="poster-clip" data-poster-src={asset(page.clip)} data-seconds={page.motionSeconds} loop muted playsinline preload="none" aria-hidden="true"></video>}
+      </figure>}
+      {page.photos?.length && <div class="avant-contact">
+        {page.photos.map((file: string) => <img src={asset(file)} alt="王力宏" loading="lazy" />)}
+      </div>}
+      {number === 10 && page.picture && <img class="avant-inset-portrait" src={asset(page.picture)} alt="" loading="lazy" />}
+      {number === 5 && <>
+        {page.picture && <img class="avant-sleeve" src={asset(page.picture)} alt="" loading="lazy" />}
+        <div class="avant-record" aria-hidden="true"></div>
+      </>}
+    </>}
   </div>
 
   <div class="avant-reading">
     <p>{page.text}</p>
-    {page.notes?.length && ![2, 3, 15].includes(number) && <ul class="avant-notes">
+    {page.notes?.length && <ul class="avant-notes">
       {page.notes.map(([name, detail]: [string, string]) => <li><strong>{name}</strong><span>{detail}</span></li>)}
     </ul>}
   </div>
@@ -38,4 +78,30 @@ const layout = number === 1 ? 'cover' : number === 5 ? 'sources' : number === 14
     {page.caption && <p>{page.caption}</p>}
     <span aria-hidden="true">{String(number).padStart(2, '0')} / {total}</span>
   </footer>
+
+  {page.fullPoster && <video class="poster-clip avant-full-clip" data-poster-src={asset(page.clip)}
+    muted playsinline preload="none" aria-hidden="true"></video>}
+<script>
+  function updateAvantCue(event: Event) {
+    const clip = event.target;
+    if (!(clip instanceof HTMLVideoElement) || !clip.classList.contains('poster-clip') || clip.classList.contains('avant-full-clip')) return;
+    const poster = clip.closest<HTMLElement>('[data-avant-cues]');
+    if (!poster?.dataset.avantCues) return;
+    if (!Number.isFinite(clip.duration) || clip.duration <= 0) {
+      delete poster.dataset.avantPhase;
+      return;
+    }
+    const progress = clip.currentTime / clip.duration;
+    let phase = 0;
+    for (const cue of poster.dataset.avantCues.split(',')) {
+      if (progress >= Number(cue)) phase++;
+    }
+    const value = String(phase);
+    if (poster.dataset.avantPhase !== value) poster.dataset.avantPhase = value;
+  }
+
+  for (const event of ['loadedmetadata', 'timeupdate', 'seeked', 'emptied']) {
+    document.addEventListener(event, updateAvantCue, true);
+  }
+</script>
 </article>

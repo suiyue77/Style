@@ -15,11 +15,15 @@ export function getStaticPaths() {
     { params: { edition: 'first-light' }, props: { issue: firstLight, label: firstLight.title, details: 'first-light/' } },
     { params: { edition: 'leehom' }, props: { issue: leehom, label: '稳妥版', details: 'leehom/', editions: true } },
     ...(avantPoster ? [{ params: { edition: 'leehom-avant' }, props: {
-      issue: leehom, label: '先锋版', details: 'leehom-avant/', Poster: avantPoster, editions: true,
+      issue: leehom, label: '先锋版', details: 'leehom-avant/', Poster: avantPoster, editions: true, variant: 'avant',
     } }] : []),
+    ...(import.meta.env.DEV && process.env.STYLE_PRIVATE_AUDIO === '1' && avantPoster
+      ? [{ params: { edition: 'leehom-avant-source' }, props: {
+        issue: leehom, label: '先锋版', details: 'leehom-avant/', Poster: avantPoster, variant: 'avant', captureSource: true,
+      } }] : []),
   ];
 }
-const { issue, label, details, mediaOnly, Poster, editions } = Astro.props;
+const { issue, label, details, mediaOnly, Poster, editions, variant, captureSource } = Astro.props;
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -30,6 +34,6 @@ const { issue, label, details, mediaOnly, Poster, editions } = Astro.props;
   <title>{label} · Style 放映</title>
 </head>
 <body class="screen-page">
-  <main><Screening issue={issue} label={label} details={details} mediaOnly={mediaOnly} Poster={Poster} editions={editions} /></main>
+  <main><Screening issue={issue} label={label} details={details} mediaOnly={mediaOnly} Poster={Poster} editions={editions} variant={variant} captureSource={captureSource} /></main>
 </body>
 </html>

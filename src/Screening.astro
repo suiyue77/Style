@@ -5,8 +5,8 @@ import { sitePath } from './issue-paths.js';
 import './styles/music-poster.css';
 import './styles/screening.css';
 
-const { issue: edition, label, details, featured = false, mediaOnly = false, Poster = MusicPoster, editions = false } = Astro.props;
-const issue = localLeehomEdition(edition);
+const { issue: edition, label, details, featured = false, mediaOnly = false, Poster = MusicPoster, editions = false, variant = 'stable', captureSource = false } = Astro.props;
+const issue = localLeehomEdition(edition, variant, captureSource);
 const music = issue.slug === 'leehom';
 const sampleIndex = music ? issue.pages.findIndex(page => page.title === '火力全开') : -1;
 const sample = issue.pages[sampleIndex];

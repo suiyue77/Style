@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "mykcs/leehom-issue-live-photo": false,
-      "feat/leehom-home-screening": false
+      "feat/leehom-home-screening": false,
+      "feat/leehom-avant-reference": false
     }
   }
 }
