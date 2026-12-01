@@ -17,3 +17,7 @@ GitHub Actions 在 push 和 PR 校验期刊数据与媒体文件，然后构建�
 上传对话框列出文件时，文件还在待提交阶段。若整批上传长时间没有新增可读对象，先从登录后的预览逐项请求同站媒体接口，用 `HEAD` 的状态和 `Content-Length` 对照本地文件清单。按小批次补传缺失的项，每批读回后再继续。以项目预览和正式站的实际响应作为到货证据，后台文件表可能滞后。
 
 发布前在授权浏览器里从目录打开作品，检查图片、播放及一段视频的 `Range` 请求（预期 `206`）。同时用未登录请求复查目录、作品页和媒体接口的拒绝结果。检查 Git 和静态产物的文件清单，确保参考图与短片只由私有存储提供。验收结束后停止本次启动的本地预览，核对对应端口已释放。
+
+## Recurring engineering and performance review
+
+Every **30 calendar days**, review current reliability, duplicated work, loading and interaction performance, media transfer, and build/maintenance costs; every **90 days**, deepen the review with representative user journeys and comparable measurements. Investigate confirmed regressions promptly. Implement only evidence-backed improvements; preserve content accuracy, accessibility, privacy, existing tests and release gates. Record measured results (or a justified no-change outcome) and next review date separately from delivered changes. Do not force code changes, new dependencies, hosted builds or deployments merely to satisfy the cadence.
