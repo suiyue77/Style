@@ -44,7 +44,7 @@ const localReference = issue.slug === 'local-reference';
       <a class="reader-guide" href={asset('agent/')}>阅读索引</a>
     </header>
     <section class="issue" aria-label={issue.title}>
-    <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
+    <div class="deck" tabindex="0" role="region" aria-roledescription="翻页阅读器" aria-label="左右方向键翻页，Home 回到首页，End 跳到末页">
       {issue.pages.map((page, index) => isMusicIssue ? (
         <Poster page={page} index={index} total={issue.pages.length} />
       ) : (
@@ -246,9 +246,16 @@ const localReference = issue.slug === 'local-reference';
           row.hidden = index !== current;
         });
       }
+      // A disabled edge button cannot retain keyboard focus.
+      if ((current === 0 && document.activeElement === previous) ||
+          (current === cards.length - 1 && document.activeElement === next)) {
+        deck.focus({ preventScroll: true });
+      }
       previous.disabled = current === 0;
       next.disabled = current === cards.length - 1;
       cards.forEach((card, index) => {
+        if (index === current) card.setAttribute('aria-current', 'page');
+        else card.removeAttribute('aria-current');
         if (card.classList.contains('live-poster')) {
           card.classList.toggle('in-view', index === current && !document.hidden);
         }

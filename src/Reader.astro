@@ -33,7 +33,7 @@ const mediaOnly = Boolean(reference) || issue.slug === 'local-reference';
       )}
     </header>
     <section class="issue" aria-label={issue.title}>
-    <div class="deck" tabindex="0" aria-label="横滑或用方向键翻页">
+    <div class="deck" tabindex="0" role="region" aria-roledescription="翻页阅读器" aria-label="左右方向键翻页，Home 回到首页，End 跳到末页">
       {issue.pages.map((page, index) => (
         <article class:list={['card', { reference: mediaOnly, cover: index === 0, illustrated: index === 0 && issue.coverArtwork, media: page.image || page.video }]} aria-label={`第 ${index + 1} 页`}>
           {page.image && <img src={asset(page.image)} alt={page.alt ?? ''} loading={index ? 'lazy' : 'eager'} />}
@@ -91,9 +91,16 @@ const mediaOnly = Boolean(reference) || issue.slug === 'local-reference';
         progress.value = current + 1;
         count.value = `${current + 1} / ${cards.length}`;
       }
+      // A disabled edge button cannot retain keyboard focus.
+      if ((current === 0 && document.activeElement === previous) ||
+          (current === cards.length - 1 && document.activeElement === next)) {
+        deck.focus({ preventScroll: true });
+      }
       previous.disabled = current === 0;
       next.disabled = current === cards.length - 1;
       cards.forEach((card, index) => {
+        if (index === current) card.setAttribute('aria-current', 'page');
+        else card.removeAttribute('aria-current');
         const play = card.querySelector<HTMLButtonElement>('.play');
         if (play) {
           play.tabIndex = index === current ? 0 : -1;
