@@ -7,14 +7,17 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node scripts/check-issues.mjs && astro build",
+    "build": "node scripts/check-issues.mjs && astro build && node scripts/check-built-site.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",
-    "astro": "7.4.13"
+    "astro": "7.5.1"
   },
   "overrides": {
     "@vercel/cli-config": "0.4.0"
+  },
+  "devDependencies": {
+    "parse5": "8.1.1"
   }
 }

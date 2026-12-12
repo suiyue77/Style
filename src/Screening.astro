@@ -21,7 +21,7 @@ const hasVideo = issue.pages.some(page => music ? page.clip : page.video);
     <p class="screen-series">{label}</p>
     {hasVideo && <div class="screen-media-controls">
       <button type="button" class="screen-edge screen-jump" data-toggle-play hidden>播放</button>
-      <button type="button" class="screen-edge screen-jump" data-screen-sound aria-label="开启声音" aria-pressed="false">静音</button>
+      <button type="button" class="screen-edge screen-jump" data-screen-sound aria-label="静音中，开启声音" aria-pressed="false">静音</button>
     </div>}
     <a class="screen-edge" href={featured ? '#page-turn-films' : sitePath('#page-turn-films')}>案例库</a>
   </header>

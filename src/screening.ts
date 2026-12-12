@@ -35,7 +35,7 @@ export function mountScreening(root: HTMLElement) {
     if (!sound) return;
     const silent = muted || (autoplayBlocked !== null && autoplayBlocked === player);
     sound.textContent = silent ? '静音' : '有声';
-    sound.setAttribute('aria-label', silent ? '开启声音' : '关闭声音');
+    sound.setAttribute('aria-label', silent ? '静音中，开启声音' : '有声播放中，关闭声音');
     sound.setAttribute('aria-pressed', String(!silent));
   }
 
